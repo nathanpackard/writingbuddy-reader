@@ -15,6 +15,10 @@ let sections = [];  // headings level 1–3: {title, level, item, el, link, part
 let anchors = {};   // anchor -> item index
 let idx = 0, playing = false, token = 0, voices = [], speaking = null;
 let source = null, bookmarks = [];
+const pref = {  // how this device likes to listen, whichever book is open
+  get(k, d) { try { const v = localStorage.getItem("wb.pref." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("wb.pref." + k, JSON.stringify(v)); } catch {} },
+};
 const device = {  // the sign-in, remembered on this device
   get() { try { return JSON.parse(localStorage.getItem("wb.signin")) || {}; } catch { return {}; } },
   set(v) { try { localStorage.setItem("wb.signin", JSON.stringify(v)); } catch {} },
@@ -126,6 +130,18 @@ function restore(saved) {
   return best >= 0 ? best : Math.max(0, Math.min(saved.idx, items.length - 1));
 }
 
+// While something slow runs, say what, and for how long. Returns the function that ends it.
+function waiting(what) {
+  const began = Date.now();
+  const show = () => {
+    const s = Math.round((Date.now() - began) / 1000);
+    status(`${what}: ${kokoro.stage || "starting"} (${s} s)` + (s >= 60 ? ". This is very slow: try ⋮ → Test the Kokoro voice, or pick a device voice." : ""), false, true);
+  };
+  show();
+  const timer = setInterval(show, 1000);
+  return () => { clearInterval(timer); status(""); };
+}
+
 // Two kinds of voice: the device's own, and Kokoro once downloaded ("k:<id>", kokoro.js).
 const usingKokoro = () => $("voice").value.startsWith("k:");
 const player = new Audio();
@@ -180,10 +196,13 @@ async function speakKokoro(my) {
   try {
     for (let n = 0; n < parts.length; n++) {
       const clip = kokoro.prepare(voice, [...parts.slice(n), ...after]);
-      if (!clip.ready) status("Preparing the voice…");
-      const url = await clip;
+      const done = clip.ready ? null : waiting("Preparing the voice");
+      let url;
+      try {
+        // Stop waiting if paused or moved meanwhile.
+        url = await Promise.race([clip, new Promise((resolve) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); resolve(null); } else if (clip.ready) clearInterval(t); }, 200); })]);
+      } finally { done?.(); }
       if (my !== token) return;
-      status("");
       player.src = url;
       player.playbackRate = +$("rate").value;
       await new Promise((resolve, reject) => {
@@ -216,12 +235,15 @@ function speak() {
   synth.speak(u);  // at once, not after a delay: phones only allow speech straight from a tap
 }
 
+const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6L19.5 12z"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>';
+
 function setPlaying(on) {
   playing = on && (!!synth || usingKokoro()) && items.length > 0;
   // Phones only let audio start from a tap, and a Kokoro clip may not be ready until later:
   // playing a moment of silence now keeps the player allowed.
   if (playing && usingKokoro()) { player.src = SILENCE; player.play().catch(() => {}); }
-  $("play").textContent = playing ? "❚❚" : "▶";
+  $("play").innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
   $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
   if (playing) speak();
   else { token++; synth?.cancel(); player.pause(); }
@@ -239,10 +261,8 @@ function loadVoices() {
   sel.replaceChildren(
     ...(kokoro.downloaded ? [group("Kokoro, on this device", Object.entries(KOKORO_VOICES).map(([id, name]) => new Option(name, "k:" + id)))] : []),
     group("Device voices", [new Option("Device voice", ""), ...voices.map((v) => new Option(`${v.name} (${v.lang})`, v.name))]));
-  const want = store.get("voice", "Google UK English Male");
+  const want = pref.get("voice", "Google UK English Male");
   sel.value = [...sel.options].some((o) => o.value === want) ? want : "";
-  $("kokoroBtn").textContent = kokoro.downloaded ? "Remove Kokoro" : "⬇ Kokoro voices";
-  $("kokoroBtn").title = kokoro.downloaded ? "Delete the downloaded voices from this device" : "Download the neural voices to this device (about 100 MB)";
 }
 
 async function toggleKokoro() {
@@ -250,23 +270,70 @@ async function toggleKokoro() {
   if (!confirm(had ? "Delete the Kokoro voices from this device?"
     : "Download the Kokoro voices? About 100 MB, best on Wi-Fi. The voice engine comes from jsDelivr and Hugging Face; your book isn't sent anywhere. Speech is made on this device, which may be slow on older phones.")) return;
   setPlaying(false);
-  $("kokoroBtn").disabled = true;
+  $("dialog").close();
   try {
     if (had) await kokoro.remove();
     else {
-      await kokoro.download((text) => status("Downloading Kokoro: " + text));
-      store.set("voice", "k:af_heart");
+      await kokoro.download((text) => status("Downloading Kokoro: " + text, false, true));
+      pref.set("voice", "k:af_heart");
     }
     status(had ? "Kokoro removed" : "Kokoro is ready: tap ▶");
   } catch (e) { status("The download didn't finish: " + e.message, true); }
-  $("kokoroBtn").disabled = false;
   loadVoices();
+}
+
+// How fast this device makes Kokoro speech, and whether it can play it.
+async function testKokoro(button, out) {
+  button.disabled = true;
+  const voice = usingKokoro() ? $("voice").value.slice(2) : "af_heart";
+  const audio = new Audio(SILENCE);
+  audio.play().catch(() => {});  // allowed now, from the tap
+  const text = `This is a test of the reader's voice, number ${++testKokoro.n}.`;
+  const began = Date.now();
+  const timer = setInterval(() => { out.textContent = `Testing: ${kokoro.stage || "starting"} (${Math.round((Date.now() - began) / 1000)} s)`; }, 500);
+  const facts = () => `Processor cores: ${navigator.hardwareConcurrency || "?"}. Several used: ${crossOriginIsolated ? "yes" : "no (reload the page once)"}.`;
+  try {
+    kokoro.wanted = [];
+    await kokoro.call("load");
+    const ready = Date.now();
+    const url = await kokoro.prepare(voice, [text]);
+    const made = (Date.now() - ready) / 1000;
+    audio.src = url;
+    await new Promise((resolve, reject) => { audio.onloadedmetadata = resolve; audio.onerror = () => reject(new Error("the audio couldn't be opened")); });
+    const long = audio.duration;
+    await audio.play();
+    out.textContent = `It works. Engine ready in ${((ready - began) / 1000).toFixed(0)} s; ${long.toFixed(1)} s of speech made in ${made.toFixed(1)} s` +
+      `${made > long ? `, so expect pauses (${(made / long).toFixed(1)}× slower than it plays)` : ", fast enough to read without pauses"}. ${facts()}`;
+  } catch (e) {
+    out.textContent = `It failed while ${kokoro.stage || "starting"}: ${e.message}. ${facts()}`;
+  }
+  clearInterval(timer);
+  button.disabled = false;
+}
+testKokoro.n = 0;
+
+function menu() {
+  const body = Object.assign(document.createElement("div"), { className: "menu" });
+  const item = (label, act) => body.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: label, onclick: (e) => act(e.target) }));
+  item("⟳ Get the latest version of the book", () => { $("dialog").close(); source.refresh().then(load).then(() => status("Up to date"), (e) => status(e.message, true)); });
+  const out = document.createElement("p");
+  if (kokoro.downloaded) {
+    item("Test the Kokoro voice", (button) => testKokoro(button, out));
+    item("Remove the Kokoro voices", toggleKokoro);
+  } else item("⬇ Download the Kokoro voices (about 100 MB)", toggleKokoro);
+  item("Sign out (forget the token on this device)", () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); });
+  body.append(out);
+  ask("Menu", body, null);
 }
 
 function setRate(r) {
   $("rate").value = r;
   $("rateVal").textContent = (+$("rate").value).toFixed(2) + "×";
-  store.set("rate", +$("rate").value);
+}
+
+function chooseRate(r) {
+  setRate(r);
+  pref.set("rate", +$("rate").value);
 }
 
 const section = (step) => {
@@ -289,12 +356,12 @@ async function showImage(el, from, path) {
   } catch (e) { console.warn("image", path, e); }
 }
 
-function status(text, error = false) {
+function status(text, error = false, stay = false) {
   $("status").textContent = text;
   $("status").classList.toggle("error", error);
   $("status").hidden = !text;
   clearTimeout(status.timer);
-  if (text && !error) status.timer = setTimeout(() => status(""), 5000);
+  if (text && !error && !stay) status.timer = setTimeout(() => status(""), 5000);
 }
 
 async function load() {
@@ -479,17 +546,15 @@ function showConnect(error) {
 }
 
 function start() {
-  setRate(store.get("rate", 1));
+  setRate(pref.get("rate", 1));
   loadVoices();
   if (synth) synth.onvoiceschanged = loadVoices;
-  $("kokoroBtn").onclick = toggleKokoro;
   mediaKeys();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) stayAwake(playing && !usingKokoro()); });  // the lock is lost when hidden
   setPlaying(false);
   const tryOpen = (repo, secret) => open(repo, secret).catch((e) => showConnect(e.message));
   $("connect").onsubmit = (e) => { e.preventDefault(); tryOpen($("repo").value.trim(), $("token").value.trim()); };
-  $("signOut").onclick = () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); };
-  $("reloadBtn").onclick = () => source.refresh().then(load).then(() => status("Up to date"), (e) => status(e.message, true));
+  $("menuBtn").onclick = menu;
   $("bookmarkBtn").onclick = toggleBookmark;
   $("editBtn").onclick = editPassage;
   $("noteBtn").onclick = comment;
@@ -502,9 +567,9 @@ function start() {
   $("nextSec").onclick = () => section(1);
   $("progress").oninput = (e) => { idx = +e.target.value; highlight("center"); };
   $("progress").onchange = (e) => go(+e.target.value);
-  $("rate").oninput = (e) => { setRate(e.target.value); player.playbackRate = +e.target.value; };
+  $("rate").oninput = (e) => { chooseRate(e.target.value); player.playbackRate = +e.target.value; };
   $("rate").onchange = () => { if (playing && !usingKokoro()) speak(); };
-  $("voice").onchange = () => { store.set("voice", $("voice").value); if (playing) setPlaying(true); };
+  $("voice").onchange = () => { pref.set("voice", $("voice").value); if (playing) setPlaying(true); };
   $("tocToggle").onclick = () => $("tocSide").classList.toggle("open");
   $("book").onclick = (e) => {
     const link = e.target.closest("a[href^='#']");

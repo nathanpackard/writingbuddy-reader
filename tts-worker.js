@@ -14,17 +14,19 @@ async function fetchVoices(ids) {
   const cache = await caches.open("kokoro-voices");
   for (const [n, id] of ids.entries()) {
     if (!(await cache.match(VOICE_URL(id)))) await cache.add(VOICE_URL(id));
-    postMessage({ type: "progress", text: `Voices ${n + 1} of ${ids.length}` });
+    postMessage({ type: "progress", text: `voices ${n + 1} of ${ids.length}` });
   }
 }
 
 const jobs = {
   async load({ voices }) {
+    if (!tts) postMessage({ type: "progress", text: "starting the voice engine" });
     const { KokoroTTS } = await import(LIBRARY);
+    if (!tts) postMessage({ type: "progress", text: "loading the model" });
     tts ||= await KokoroTTS.from_pretrained(MODEL, {
       dtype: "q8", device: "wasm",
       progress_callback: (p) => {
-        if (p.status === "progress" && p.file.endsWith(".onnx")) postMessage({ type: "progress", text: `Model ${Math.round(p.progress)}%` });
+        if (p.status === "progress" && p.file.endsWith(".onnx")) postMessage({ type: "progress", text: `loading the model ${Math.round(p.progress)}%` });
       },
     });
     if (voices) await fetchVoices(voices);
@@ -32,11 +34,15 @@ const jobs = {
   },
   async say({ text, voice }) {
     await jobs.load({});
+    postMessage({ type: "progress", text: "making speech" });
     return { blob: (await tts.generate(text, { voice })).toBlob() };
   },
 };
 
-onmessage = async ({ data }) => {
-  try { postMessage({ type: "done", id: data.id, ...(await jobs[data.job](data)) }); }
-  catch (e) { postMessage({ type: "done", id: data.id, error: String(e.message || e) }); }
+let queue = Promise.resolve();  // one job at a time: the model can't make two clips at once
+onmessage = ({ data }) => {
+  queue = queue.then(async () => {
+    try { postMessage({ type: "done", id: data.id, ...(await jobs[data.job](data)) }); }
+    catch (e) { postMessage({ type: "done", id: data.id, error: String(e.message || e) }); }
+  });
 };

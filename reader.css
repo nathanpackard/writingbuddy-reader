@@ -1,5 +1,9 @@
 /* What the published reader adds to the app's style.css. */
 .book img { height: auto; }
+.play { width: 62px; height: 62px; flex-shrink: 0; }
+.play svg { width: 36px; height: 36px; }
+.tbtn { width: 46px; height: 46px; }
+.tbtn svg { width: 24px; height: 24px; }
 @media (max-width: 900px) {
   .player { gap: 8px; padding: 8px 12px; }
   .controls { margin: 0 auto; }
@@ -18,6 +22,7 @@ body:not(.has-book) .needs-book, body:not(.can-write) .needs-write { display: no
 .status.error { color: var(--placeholder); }
 #bookmarkBtn.on { background: var(--hl); box-shadow: inset 0 0 0 2px var(--accent); }
 .dialog select { padding: 6px; }
+.menu .btn { display: block; width: 100%; margin: 6px 0; padding: 10px; text-align: left; }
 #search { width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .pane details { margin-top: 10px; }
 .pane summary { cursor: pointer; font-weight: 600; }
@@ -25,3 +30,4 @@ body:not(.has-book) .needs-book, body:not(.can-write) .needs-write { display: no
 .dialog { width: min(46rem, 94vw); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
 .dialog textarea { width: 100%; margin: 8px 0; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-family: var(--serif); }
 .dialog pre { max-height: 60vh; overflow: auto; white-space: pre-wrap; font-size: .85rem; }
+#menuBtn { font-size: 1.6rem; font-weight: 700; padding: 0 14px; }

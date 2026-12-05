@@ -9,7 +9,7 @@ const KOKORO_VOICES = {
 };
 
 const kokoro = {
-  worker: null, calls: new Map(), n: 0, onProgress: null,
+  worker: null, calls: new Map(), n: 0, onProgress: null, stage: "",  // stage: what the worker last said it was doing
   clips: new Map(),  // "voice|text" -> Promise<object URL>
   wanted: [], busy: false,
 
@@ -19,13 +19,13 @@ const kokoro = {
     if (!this.worker) {
       this.worker = new Worker("tts-worker.js", { type: "module" });
       this.worker.onmessage = ({ data: m }) => {
-        if (m.type === "progress") return this.onProgress?.(m.text);
+        if (m.type === "progress") { this.stage = m.text; return this.onProgress?.(m.text); }
         const c = this.calls.get(m.id);
         this.calls.delete(m.id);
         if (m.error) c?.reject(new Error(m.error));
         else c?.resolve(m);
       };
-      this.worker.onerror = () => this.stop("The voice engine couldn't start (no connection?)");
+      this.worker.onerror = (e) => this.stop("The voice engine stopped: " + (e.message || "it couldn't start (no connection, or not enough memory?)"));
     }
     return new Promise((resolve, reject) => {
       this.calls.set(++this.n, { resolve, reject });
@@ -65,23 +65,30 @@ const kokoro = {
   },
 
   clip(voice, text) {
+    const p = this.entry(voice, text);
+    this.pump();
+    return p;
+  },
+
+  entry(voice, text) {  // a clip's promise, made if need be; only pump() starts the work
     const key = voice + "|" + text;
     if (!this.clips.has(key)) {
       let settle;
       const p = new Promise((resolve, reject) => (settle = { resolve, reject }));
       p.catch(() => this.clips.delete(key));
       this.clips.set(key, Object.assign(p, settle, { started: false, ready: false }));
-      this.pump();
     }
     return this.clips.get(key);
   },
 
   async pump() {
     if (this.busy) return;
-    const next = this.wanted.shift();
-    if (!next) return;
-    const p = this.clip(next.voice, next.text);
-    if (p.started) return this.pump();
+    let next, p;
+    do {
+      next = this.wanted.shift();
+      if (!next) return;
+      p = this.entry(next.voice, next.text);
+    } while (p.started);
     p.started = this.busy = true;
     try {
       const { blob } = await this.call("say", next);
@@ -89,9 +96,10 @@ const kokoro = {
       p.resolve(URL.createObjectURL(blob));
     } catch (e) { p.reject(e); }
     this.busy = false;
-    // Keep memory bounded: let the oldest clips go.
+    // Keep memory bounded: let the oldest finished clips go.
     for (const [key, old] of this.clips) {
-      if (this.clips.size <= 30 || !old.ready) break;
+      if (this.clips.size <= 30) break;
+      if (!old.ready) continue;
       this.clips.delete(key);
       old.then(URL.revokeObjectURL);
     }

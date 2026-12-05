@@ -12,7 +12,7 @@ people with access to the book's repository can see it.
    - Repository access: only the book's repository
    - Permissions → Contents: **Read-only**, or **Read and write** to edit and add notes
 3. Paste it into the page. It's remembered on that device until you choose **Sign out** (at the
-   bottom of the contents panel).
+   under **⋮** at the top).
 
 ## Install it on your phone
 
@@ -21,7 +21,7 @@ in its own window, like an app.
 
 ## Listening with the screen off
 
-Download the **Kokoro voices** and pick one: they keep reading with the screen off, with play,
+**⋮ → Download the Kokoro voices** and pick one: they keep reading with the screen off, with play,
 pause and skip on the lock screen. The device's own voices stop when the screen goes off, so while
 they read, the reader keeps the screen on instead. If Android still stops it, set the app's (or
 Chrome's) battery use to **Unrestricted**. A phone that makes speech slower than it plays it will
@@ -31,7 +31,7 @@ pause between sentences.
 
 - Read, with the cover, images and contents
 - Listen, in the device's own voices, or in the app's Kokoro voices after downloading them
-  (**⬇ Kokoro voices**, about 100 MB; see below)
+  (**⋮ → Download the Kokoro voices**, about 100 MB; see below)
 - Search the text
 - View the book's ideas, TODOs, reader responses, philosophy and style notes
 - Edit a passage (✎), merge it with the next paragraph, or delete it
@@ -58,7 +58,8 @@ Download them once on each device, preferably on Wi-Fi. The model (about 92 MB) 
 kept by the browser, and speech is made on the device: the book's text isn't sent anywhere. The
 voice engine is loaded from jsDelivr and the model from Hugging Face, so starting it may still need
 a connection. It runs in a worker that can't read your GitHub token. On older phones it may pause
-between sentences, or run out of memory; **Remove Kokoro** frees the space.
+between sentences, or run out of memory. **⋮ → Test the Kokoro voice** shows how fast yours is, or
+what failed; **⋮ → Remove the Kokoro voices** frees the space.
 
 ## Keeping in step with the app
 
