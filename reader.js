@@ -47,7 +47,7 @@ function render(book) {
   book.files.forEach((file, fi) => {
     if (fi > 0) root.appendChild(Object.assign(document.createElement("hr"), { className: "file-break" }));
     for (const b of file.blocks) {
-      where = { file: file.path, line: b.line, nlines: b.nlines, src: b.src };
+      where = { file: file.path, line: b.line, nlines: b.nlines, src: b.src, type: b.type, blocks: file.blocks, block: b };
       let el;
       if (b.type === "heading") {
         el = document.createElement("h" + b.level);
@@ -103,9 +103,11 @@ function highlight(scroll) {
     s.link.classList.add("current");
     s.link.scrollIntoView({ block: "nearest" });
   }
+  if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: s?.title || document.title, album: document.title });
   $("nowSection").textContent = !s ? "" : s.part && s.part !== s.title ? `${s.part} · ${s.title}` : s.title;
   $("progress").value = idx;
   if (scroll) it.el.scrollIntoView({ block: scroll });
+  showBookmarked();
   store.set("pos", { idx, t: it.t });
 }
 
@@ -124,38 +126,141 @@ function restore(saved) {
   return best >= 0 ? best : Math.max(0, Math.min(saved.idx, items.length - 1));
 }
 
+// Two kinds of voice: the device's own, and Kokoro once downloaded ("k:<id>", kokoro.js).
+const usingKokoro = () => $("voice").value.startsWith("k:");
+const player = new Audio();
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+
+// Reading with the screen off (Android): while Kokoro reads, a silent track loops underneath, so
+// the phone sees one continuous piece of audio, even between sentences, and keeps the page going.
+// The device's own voices stop when the screen goes off, so for them the screen is kept on.
+const keepAlive = Object.assign(new Audio(), { loop: true });
+function silentTrack(seconds = 10, rate = 8000) {
+  const n = seconds * rate, v = new DataView(new ArrayBuffer(44 + n));
+  const put = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  put(0, "RIFF"); v.setUint32(4, 36 + n, true); put(8, "WAVEfmt "); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); put(36, "data"); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([v], { type: "audio/wav" }));
+}
+let wakeLock = null;
+async function stayAwake(on) {
+  try {
+    if (!on) { await wakeLock?.release(); wakeLock = null; }
+    else if (!wakeLock || wakeLock.released) wakeLock = await navigator.wakeLock?.request("screen");
+  } catch (e) { console.warn("wake lock", e); }
+}
+function background() {
+  if (playing && usingKokoro()) {
+    keepAlive.src ||= silentTrack();
+    keepAlive.play().catch(() => {});
+  } else keepAlive.pause();
+  stayAwake(playing && !usingKokoro());
+  if (navigator.mediaSession) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+}
+// The lock screen's and headphones' buttons.
+function mediaKeys() {
+  const actions = { play: () => setPlaying(true), pause: () => setPlaying(false), previoustrack: () => go(idx - 1, "nearest"), nexttrack: () => go(idx + 1, "nearest") };
+  for (const [name, fn] of Object.entries(actions)) try { navigator.mediaSession?.setActionHandler(name, fn); } catch {}
+  keepAlive.onpause = () => { if (playing && usingKokoro() && keepAlive.paused) setPlaying(false); };  // paused from outside
+}
+
+function advance(my) {
+  if (my !== token || !playing) return;
+  if (idx >= items.length - 1) return setPlaying(false);
+  idx++;
+  highlight("nearest");
+  speak();
+}
+
+async function speakKokoro(my) {
+  const voice = $("voice").value.slice(2), parts = speakable(items[idx].t);
+  const after = items.slice(idx + 1, idx + 13).flatMap((it) => speakable(it.t));  // made well ahead
+  try {
+    for (let n = 0; n < parts.length; n++) {
+      const clip = kokoro.prepare(voice, [...parts.slice(n), ...after]);
+      if (!clip.ready) status("Preparing the voice…");
+      const url = await clip;
+      if (my !== token) return;
+      status("");
+      player.src = url;
+      player.playbackRate = +$("rate").value;
+      await new Promise((resolve, reject) => {
+        player.onended = resolve;
+        // Paused by something else (headphones, a call): follow it.
+        player.onpause = () => { if (my === token && !player.ended) setPlaying(false); };
+        player.play().catch(reject);
+      });
+      if (my !== token) return;
+    }
+    advance(my);
+  } catch (e) {
+    if (my !== token) return;
+    setPlaying(false);
+    status("Kokoro couldn't speak: " + e.message, true);
+  }
+}
+
 function speak() {
   const my = ++token;
-  synth.cancel();
+  synth?.cancel();
+  player.pause();
+  if (usingKokoro()) return speakKokoro(my);
   const u = speaking = new SpeechSynthesisUtterance(items[idx].t);  // held, or Chrome may drop its events
   u.rate = +$("rate").value;
   const v = voices.find((x) => x.name === $("voice").value);
   if (v) { u.voice = v; u.lang = v.lang; }
-  u.onend = () => {
-    if (my !== token || !playing) return;
-    if (idx >= items.length - 1) return setPlaying(false);
-    idx++;
-    highlight("nearest");
-    speak();
-  };
+  u.onend = () => advance(my);
   u.onerror = (e) => { if (my === token && e.error !== "interrupted" && e.error !== "canceled") setPlaying(false); };
   synth.speak(u);  // at once, not after a delay: phones only allow speech straight from a tap
 }
 
 function setPlaying(on) {
-  playing = on && !!synth && items.length > 0;
+  playing = on && (!!synth || usingKokoro()) && items.length > 0;
+  // Phones only let audio start from a tap, and a Kokoro clip may not be ready until later:
+  // playing a moment of silence now keeps the player allowed.
+  if (playing && usingKokoro()) { player.src = SILENCE; player.play().catch(() => {}); }
   $("play").textContent = playing ? "❚❚" : "▶";
   $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
   if (playing) speak();
-  else { token++; synth?.cancel(); }
+  else { token++; synth?.cancel(); player.pause(); }
+  background();
 }
 
 function loadVoices() {
-  voices = synth.getVoices().slice().sort((a, b) => (b.lang.startsWith("en") - a.lang.startsWith("en")) || a.name.localeCompare(b.name));
+  voices = (synth?.getVoices() || []).slice().sort((a, b) => (b.lang.startsWith("en") - a.lang.startsWith("en")) || a.name.localeCompare(b.name));
+  const group = (label, options) => {
+    const g = Object.assign(document.createElement("optgroup"), { label });
+    g.append(...options);
+    return g;
+  };
   const sel = $("voice");
-  sel.replaceChildren(new Option("Device voice", ""), ...voices.map((v) => new Option(`${v.name} (${v.lang})`, v.name)));
+  sel.replaceChildren(
+    ...(kokoro.downloaded ? [group("Kokoro, on this device", Object.entries(KOKORO_VOICES).map(([id, name]) => new Option(name, "k:" + id)))] : []),
+    group("Device voices", [new Option("Device voice", ""), ...voices.map((v) => new Option(`${v.name} (${v.lang})`, v.name))]));
   const want = store.get("voice", "Google UK English Male");
-  sel.value = voices.some((v) => v.name === want) ? want : "";
+  sel.value = [...sel.options].some((o) => o.value === want) ? want : "";
+  $("kokoroBtn").textContent = kokoro.downloaded ? "Remove Kokoro" : "⬇ Kokoro voices";
+  $("kokoroBtn").title = kokoro.downloaded ? "Delete the downloaded voices from this device" : "Download the neural voices to this device (about 100 MB)";
+}
+
+async function toggleKokoro() {
+  const had = kokoro.downloaded;
+  if (!confirm(had ? "Delete the Kokoro voices from this device?"
+    : "Download the Kokoro voices? About 100 MB, best on Wi-Fi. The voice engine comes from jsDelivr and Hugging Face; your book isn't sent anywhere. Speech is made on this device, which may be slow on older phones.")) return;
+  setPlaying(false);
+  $("kokoroBtn").disabled = true;
+  try {
+    if (had) await kokoro.remove();
+    else {
+      await kokoro.download((text) => status("Downloading Kokoro: " + text));
+      store.set("voice", "k:af_heart");
+    }
+    status(had ? "Kokoro removed" : "Kokoro is ready: tap ▶");
+  } catch (e) { status("The download didn't finish: " + e.message, true); }
+  $("kokoroBtn").disabled = false;
+  loadVoices();
 }
 
 function setRate(r) {
@@ -215,8 +320,14 @@ function renderBookmarks() {
     row.append(a, x);
     return row;
   }));
-  if (!bookmarks.length) box.textContent = "None yet: 🔖 marks the sentence you're on.";
+  if (!bookmarks.length) box.textContent = "None yet. Tap a sentence, then 🔖 at the top.";
+  $("bookmarksTitle").textContent = "Bookmarks" + (bookmarks.length ? ` (${bookmarks.length})` : "");
+  document.querySelectorAll(".bm").forEach((e) => e.classList.remove("bm"));
+  for (const b of bookmarks) items[restore(b)]?.el.classList.add("bm");
+  showBookmarked();
 }
+
+const showBookmarked = () => $("bookmarkBtn").classList.toggle("on", !!items[idx]?.el.classList.contains("bm"));
 
 function toggleBookmark() {
   const it = items[idx];
@@ -227,7 +338,7 @@ function toggleBookmark() {
   bookmarks.sort((a, b) => a.idx - b.idx);
   store.set("bookmarks", bookmarks);
   renderBookmarks();
-  status(at >= 0 ? "Bookmark removed" : "Bookmarked");
+  status(at >= 0 ? "Bookmark removed" : "Bookmarked. Find it under ☰ → Bookmarks; tap 🔖 again to remove it.");
 }
 
 function search(q) {
@@ -258,28 +369,35 @@ function renderDocs() {
   }));
 }
 
+async function saveAndClose(save) {
+  $("dialogOk").disabled = true;
+  try {
+    await save();
+    $("dialog").close();
+    status("Saved to GitHub");
+    await load();
+  } catch (err) {
+    $("dialogBody").replaceChildren(Object.assign(document.createElement("p"), { className: "status error", textContent: err.message }));
+  }
+  $("dialogOk").disabled = false;
+}
+
+function extraButton(label, act) {
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: label, onclick: () => act(b) });
+  $("dialogExtra").append(b);
+}
+
 // The one dialog. With save, it has a text box, and stays open until the save works (so nothing
 // typed is lost); without, it only shows.
 function ask(title, body, save, text = "") {
   setPlaying(false);
   $("dialogTitle").textContent = title;
+  $("dialogExtra").replaceChildren();
   $("dialogBody").replaceChildren(body);
   $("dialogText").hidden = $("dialogOk").hidden = !save;
   $("dialogText").value = text;
   $("dialogCancel").textContent = save ? "Cancel" : "Close";
-  $("dialogOk").onclick = async (e) => {
-    e.preventDefault();
-    $("dialogOk").disabled = true;
-    try {
-      await save($("dialogText").value);
-      $("dialog").close();
-      status("Saved to GitHub");
-      await load();
-    } catch (err) {
-      $("dialogBody").replaceChildren(Object.assign(document.createElement("p"), { className: "status error", textContent: err.message }));
-    }
-    $("dialogOk").disabled = false;
-  };
+  $("dialogOk").onclick = (e) => { e.preventDefault(); saveAndClose(() => save($("dialogText").value)); };
   $("dialog").showModal();
 }
 
@@ -287,24 +405,50 @@ function editPassage() {
   const it = items[idx];
   if (!it || !source.canWrite) return;
   const section = sections[it.sec]?.title || it.file;
+  let span = { line: it.line, nlines: it.nlines, src: it.src };  // grows when merged with the next
   ask("Edit this passage", "Markdown. Saving commits to the book on GitHub.", async (text) => {
-    if (text === it.src) return;
-    await source.commit(it.file, `Edited § ${section} (web reader)`, (old) => replaceLines(old, it.line, it.nlines, it.src, text));
+    if (text === span.src) return;
+    if (!text.trim()) throw new Error("It's empty: use Delete to remove it.");
+    await source.commit(it.file, `Edited § ${section} (web reader)`, (old) => replaceLines(old, span.line, span.nlines, span.src, text));
   }, it.src);
+  if (!["p", "quote", "li"].includes(it.type)) return;
+  const next = it.blocks[it.blocks.indexOf(it.block) + 1];
+  if (it.type === "p" && next?.type === "p") extraButton("Merge with next", async (button) => {
+    try {
+      const lines = splitLines(await source.text(it.file));
+      const nlines = next.line + next.nlines - it.line;
+      span = { line: it.line, nlines, src: lines.slice(it.line - 1, it.line - 1 + nlines).join("\n") };
+      $("dialogText").value = `${$("dialogText").value.trimEnd()} ${next.src.trimStart()}`;
+      $("dialogBody").textContent = "Joined with the next paragraph: look it over, then Save (or Cancel to leave them apart).";
+      button.remove();
+    } catch (e) { status(e.message, true); }
+  });
+  extraButton("Delete", () => {
+    if (!confirm("Delete this paragraph from the book?\n\n" + it.src.slice(0, 200))) return;
+    saveAndClose(() => source.commit(it.file, `Deleted a paragraph in § ${section} (web reader)`, (old) => deleteLines(old, it.line, it.nlines, it.src)));
+  });
 }
 
-// A note goes to the book's reader responses, in the same form the app writes them.
-function addNote() {
+// A comment on the passage: an idea (shown among WritingBuddy's ideas) or a reader's note.
+function comment() {
   const it = items[idx];
   if (!it || !source.canWrite) return;
-  const s = sections[it.sec], section = s?.title || "unknown section";
-  ask("Add a note", `On: “${it.t}”`, async (text) => {
-    if (!text.trim()) throw new Error("The note is empty.");
-    const d = new Date(), two = (n) => String(n).padStart(2, "0");
-    const stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
-    const entry = [`## ${stamp} — note — ${section}`, "", ...(s ? [`- **Where:** \`${it.file.split("/").pop()}\` {#${s.el.id}}`] : []),
-      `- **Passage:** “${it.t}”`, "", text.trim(), "", ""].join("\n");
-    await source.commit(source.config.paths.responses, `Reader note on § ${section}`, (old) => old + entry, "# Reader Responses\n\n");
+  const s = sections[it.sec], section = s?.title, anchor = s?.el.id;
+  const { paths } = source.config;
+  const kind = document.createElement("select");
+  if (!paths.items) kind.append(new Option("Idea", "idea"), new Option("Question", "question"), new Option("Pushback", "pushback"), new Option("Story", "story"));
+  kind.append(new Option("Reader note (not an idea)", "note"));
+  const body = document.createElement("div");
+  body.append(kind, Object.assign(document.createElement("p"), { textContent: `On: “${it.t}”` }));
+  ask("Comment on this passage", body, async (text) => {
+    if (!text.trim()) throw new Error("The comment is empty.");
+    const about = { text, section, anchor, passage: it.t };
+    if (kind.value === "note") {
+      await source.commit(paths.responses, `Reader note on § ${section}`, (old) => addResponse(old, { ...about, name: it.file.split("/").pop() }), "# Reader Responses\n\n");
+    } else {
+      await source.commit(paths.ideas, `Captured an ${kind.value === "idea" ? "idea" : "idea (" + kind.value + ")"} on § ${section}`,
+        (old) => addIdea(old, { ...about, kind: kind.value }), "# Held Ideas\n\n");
+    }
   });
 }
 
@@ -336,10 +480,11 @@ function showConnect(error) {
 
 function start() {
   setRate(store.get("rate", 1));
-  if (synth) {
-    loadVoices();
-    synth.onvoiceschanged = loadVoices;
-  }
+  loadVoices();
+  if (synth) synth.onvoiceschanged = loadVoices;
+  $("kokoroBtn").onclick = toggleKokoro;
+  mediaKeys();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) stayAwake(playing && !usingKokoro()); });  // the lock is lost when hidden
   setPlaying(false);
   const tryOpen = (repo, secret) => open(repo, secret).catch((e) => showConnect(e.message));
   $("connect").onsubmit = (e) => { e.preventDefault(); tryOpen($("repo").value.trim(), $("token").value.trim()); };
@@ -347,7 +492,7 @@ function start() {
   $("reloadBtn").onclick = () => source.refresh().then(load).then(() => status("Up to date"), (e) => status(e.message, true));
   $("bookmarkBtn").onclick = toggleBookmark;
   $("editBtn").onclick = editPassage;
-  $("noteBtn").onclick = addNote;
+  $("noteBtn").onclick = comment;
   $("search").oninput = (e) => search(e.target.value);
 
   $("play").onclick = () => setPlaying(!playing);
@@ -357,9 +502,9 @@ function start() {
   $("nextSec").onclick = () => section(1);
   $("progress").oninput = (e) => { idx = +e.target.value; highlight("center"); };
   $("progress").onchange = (e) => go(+e.target.value);
-  $("rate").oninput = (e) => setRate(e.target.value);
-  $("rate").onchange = () => { if (playing) speak(); };
-  $("voice").onchange = () => { store.set("voice", $("voice").value); if (playing) speak(); };
+  $("rate").oninput = (e) => { setRate(e.target.value); player.playbackRate = +e.target.value; };
+  $("rate").onchange = () => { if (playing && !usingKokoro()) speak(); };
+  $("voice").onchange = () => { store.set("voice", $("voice").value); if (playing) setPlaying(true); };
   $("tocToggle").onclick = () => $("tocSide").classList.toggle("open");
   $("book").onclick = (e) => {
     const link = e.target.closest("a[href^='#']");
@@ -375,12 +520,18 @@ function start() {
   };
   document.addEventListener("keydown", (e) => {
     if (!source || $("dialog").open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, button")) return;
-    const keys = { " ": () => setPlaying(!playing), ArrowLeft: () => go(idx - 1), ArrowRight: () => go(idx + 1), "[": () => section(-1), "]": () => section(1), b: toggleBookmark, e: editPassage, n: addNote };
+    const keys = { " ": () => setPlaying(!playing), ArrowLeft: () => go(idx - 1), ArrowRight: () => go(idx + 1), "[": () => section(-1), "]": () => section(1), b: toggleBookmark, e: editPassage, n: comment };
     if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
   });
-  addEventListener("pagehide", () => synth?.cancel());
+  addEventListener("pagehide", () => { synth?.cancel(); player.pause(); keepAlive.pause(); });
 }
 
+// The first visit reloads once the service worker is in charge, so its headers apply (sw.js).
+if (navigator.serviceWorker) {
+  const first = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch((e) => console.warn("service worker", e));
+  if (first) navigator.serviceWorker.addEventListener("controllerchange", () => { if (!source) location.reload(); });
+}
 start();
 const asked = new URLSearchParams(location.search).get("repo"), saved = device.get();
 if (saved.token && (!asked || asked === saved.repo)) open(saved.repo, saved.token).catch((e) => showConnect(e.message));

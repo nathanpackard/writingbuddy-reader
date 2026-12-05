@@ -14,17 +14,51 @@ people with access to the book's repository can see it.
 3. Paste it into the page. It's remembered on that device until you choose **Sign out** (at the
    bottom of the contents panel).
 
+## Install it on your phone
+
+In Chrome on Android, open your book, then choose **⋮ → Add to Home screen → Install**. It opens
+in its own window, like an app.
+
+## Listening with the screen off
+
+Download the **Kokoro voices** and pick one: they keep reading with the screen off, with play,
+pause and skip on the lock screen. The device's own voices stop when the screen goes off, so while
+they read, the reader keeps the screen on instead. If Android still stops it, set the app's (or
+Chrome's) battery use to **Unrestricted**. A phone that makes speech slower than it plays it will
+pause between sentences.
+
 ## What you can do
 
 - Read, with the cover, images and contents
-- Listen, in the device's own voices
-- Search, and bookmark sentences (bookmarks and your place stay on that device)
+- Listen, in the device's own voices, or in the app's Kokoro voices after downloading them
+  (**⬇ Kokoro voices**, about 100 MB; see below)
+- Search the text
 - View the book's ideas, TODOs, reader responses, philosophy and style notes
-- Edit a passage (✎), which commits to the book's repository
-- Add a note on a passage (🗒), which goes into the book's reader responses
+- Edit a passage (✎), merge it with the next paragraph, or delete it
+- Comment on a passage (💡): an idea, question, pushback or story shows up under **Captured** in
+  WritingBuddy's ideas; a reader note goes into the reader responses
 
-Arthur, the book's agents, the neural voices, history and section management need the
+Edits and comments are commits made straight to the book's repository on GitHub (git history is
+the way back). Run `git pull` in the book to see them in WritingBuddy.
+
+## Bookmarks
+
+- **Set:** tap a sentence, then 🔖 at the top. The sentence is underlined and 🔖 is highlighted.
+- **Jump:** ☰, then tap it under **Bookmarks**.
+- **Remove:** tap ✕ beside it there, or tap the sentence and 🔖 again.
+
+Bookmarks and your place are kept on that device only; they don't sync.
+
+Arthur, the book's agents, history and section management need the
 WritingBuddy app itself.
+
+## Kokoro voices
+
+Download them once on each device, preferably on Wi-Fi. The model (about 92 MB) and the voices are
+kept by the browser, and speech is made on the device: the book's text isn't sent anywhere. The
+voice engine is loaded from jsDelivr and the model from Hugging Face, so starting it may still need
+a connection. It runs in a worker that can't read your GitHub token. On older phones it may pause
+between sentences, or run out of memory; **Remove Kokoro** frees the space.
 
 ## Keeping in step with the app
 
