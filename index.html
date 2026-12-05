@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- The token is kept on this device: only this page's own scripts run, and only GitHub is contacted. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<title>Reader</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="tocToggle" class="icon toc-toggle needs-book" title="Contents" aria-label="Contents">☰</button>
+  <div class="title"><span id="bookTitle">WritingBuddy reader</span></div>
+  <button id="bookmarkBtn" class="icon needs-book" title="Bookmark this sentence (B)" aria-label="Bookmark this sentence">🔖</button>
+  <button id="noteBtn" class="icon needs-write" title="Add a note on this passage (N)" aria-label="Add a note">🗒</button>
+  <button id="editBtn" class="icon needs-write" title="Edit this passage (E)" aria-label="Edit this passage">✎</button>
+  <button id="reloadBtn" class="icon needs-book" title="Get the latest version" aria-label="Reload">⟳</button>
+</header>
+<div id="status" class="status" role="status" hidden></div>
+<form id="connect" class="connect" hidden>
+  <h2>Open a book</h2>
+  <p>This page holds no book. It reads one from its GitHub repository with your token, so only people with access to the repository can see it.</p>
+  <label>Repository <input id="repo" required placeholder="owner/name" autocapitalize="off" spellcheck="false"></label>
+  <label>GitHub token <input id="token" type="password" required autocomplete="off"></label>
+  <p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>: choose only the book's repository, with Contents set to <b>Read-only</b>, or <b>Read and write</b> to edit and add notes. It is stored on this device until you sign out.</p>
+  <button class="btn accent">Open</button>
+</form>
+<div id="layout" class="layout" hidden>
+  <aside id="tocSide" class="toc-side"><div class="pane">
+    <input id="search" type="search" placeholder="Search the book" aria-label="Search the book">
+    <div id="results"></div>
+    <details open><summary>Contents</summary><nav id="toc" class="toc" aria-label="Contents"></nav></details>
+    <details><summary>Bookmarks</summary><div id="bookmarks"></div></details>
+    <details><summary>Notes and documents</summary><div id="docs"></div></details>
+    <p><button id="signOut" class="btn" title="Forget the token on this device">Sign out</button></p>
+  </div></aside>
+  <main id="book" class="book" tabindex="-1"></main>
+</div>
+<dialog id="dialog" class="dialog"><form method="dialog">
+  <h3 id="dialogTitle"></h3>
+  <div id="dialogBody"></div>
+  <textarea id="dialogText" rows="10"></textarea>
+  <div class="row"><span class="spacer"></span><button class="btn" value="cancel" id="dialogCancel">Cancel</button><button class="btn accent" value="ok" id="dialogOk">Save</button></div>
+</form></dialog>
+<footer class="player" hidden>
+  <div class="controls">
+    <button id="prevSec" class="icon tbtn" title="Previous section ([)" aria-label="Previous section">⏮</button>
+    <button id="prevSent" class="icon tbtn" title="Back one sentence (←)" aria-label="Back">◀</button>
+    <button id="play" class="play" title="Play / pause (Space)" aria-label="Play"></button>
+    <button id="nextSent" class="icon tbtn" title="Forward one sentence (→)" aria-label="Forward">▶</button>
+    <button id="nextSec" class="icon tbtn" title="Next section (])" aria-label="Next section">⏭</button>
+  </div>
+  <div class="where">
+    <div id="nowSection" class="now-section"></div>
+    <input id="progress" type="range" min="0" max="0" value="0" aria-label="Position in book">
+  </div>
+  <div class="settings">
+    <label>Speed <input id="rate" type="range" min="0.6" max="2" step="0.05" value="1"><span id="rateVal"></span></label>
+    <select id="voice" aria-label="Voice"></select>
+  </div>
+</footer>
+<script src="markdown.js"></script>
+<script src="github.js"></script>
+<script src="reader.js"></script>
+</body>
+</html>

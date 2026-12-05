@@ -1,0 +1,25 @@
+/* What the published reader adds to the app's style.css. */
+.book img { height: auto; }
+@media (max-width: 900px) {
+  .player { gap: 8px; padding: 8px 12px; }
+  .controls { margin: 0 auto; }
+  .where { flex-basis: 100%; }
+  .settings { flex-wrap: nowrap; justify-content: center; }
+  .settings select { min-width: 0; max-width: 45vw; }
+  .book { padding-bottom: 60px; }
+}
+body:not(.has-book) .needs-book, body:not(.can-write) .needs-write { display: none; }
+.connect { max-width: 28rem; margin: 2rem auto; padding: 0 16px; overflow-y: auto; }
+.connect label { display: block; margin: .8rem 0; }
+.connect input { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.connect .hint, .connect a { font-size: .85rem; }
+.connect a { color: var(--accent); }
+.status { padding: 6px 16px; font-size: .85rem; background: var(--hl-block); }
+.status.error { color: var(--placeholder); }
+#search { width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.pane details { margin-top: 10px; }
+.pane summary { cursor: pointer; font-weight: 600; }
+.pane .hit { display: block; padding: 5px 8px; color: var(--ink); border-bottom: 1px solid var(--line); text-decoration: none; }
+.dialog { width: min(46rem, 94vw); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.dialog textarea { width: 100%; margin: 8px 0; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-family: var(--serif); }
+.dialog pre { max-height: 60vh; overflow: auto; white-space: pre-wrap; font-size: .85rem; }
