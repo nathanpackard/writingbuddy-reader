@@ -57,8 +57,9 @@ WritingBuddy app itself.
 device as you listen, so edited text is spoken straight away and the book's text isn't sent
 anywhere.
 
-- **Piper** (LibriTTS, US; Cori, UK): quick enough to read live. A voice is 65-80 MB, plus about
-  25 MB of engine shared between them.
+- **Piper**: quick enough to read live. LibriTTS (US, a female and a male voice in one 80 MB
+  download), Northern English (UK, male, 65 MB) and Cori (UK, female, 65 MB), plus about 25 MB of
+  engine shared between them.
 - **Kokoro**: more natural, but much slower; most phones pause between sentences. About 100 MB.
   **Compare with the graphics chip** times it on the phone's GPU (a one-off 330 MB download).
 
@@ -68,7 +69,8 @@ a worker that can't read your GitHub token.
 
 Credits: [Piper voices](https://huggingface.co/rhasspy/piper-voices). LibriTTS-R
 ([openslr.org/141](http://www.openslr.org/141/)) and Hi-Fi TTS by NVIDIA
-([openslr.org/109](https://www.openslr.org/109/)) recordings, CC BY 4.0. Pronunciation by
+([openslr.org/109](https://www.openslr.org/109/)) recordings, CC BY 4.0; Northern English male
+recordings ([openslr.org/83](https://www.openslr.org/83/)), CC BY-SA 4.0. Pronunciation by
 [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3).
 
 ## Keeping in step with the app

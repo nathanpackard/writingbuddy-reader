@@ -69,7 +69,7 @@ async function loadPiper(path) {
   return piper;
 }
 
-async function piperSay(path, text) {
+async function piperSay(path, text, speaker = 0) {
   const { config, session } = await loadPiper(path);
   progress("making speech");
   const ids = await phonemizer(text, config.espeak.voice);
@@ -79,7 +79,7 @@ async function piperSay(path, text) {
     input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
     scales: new ort.Tensor("float32", Float32Array.from([noise_scale, length_scale, noise_w]), [3]),
   };
-  if (config.num_speakers > 1) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+  if (config.num_speakers > 1) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([BigInt(speaker)]), [1]);
   return wav((await session.run(feeds)).output.data, config.audio.sample_rate);
 }
 
@@ -135,7 +135,7 @@ const jobs = {
     return {};
   },
   async say({ voice, text, gpu }) {
-    if (voice.engine === "piper") return { blob: await piperSay(voice.path, text) };
+    if (voice.engine === "piper") return { blob: await piperSay(voice.path, text, voice.speaker) };
     const tts = await loadKokoro(gpu);
     progress("making speech");
     const out = await tts.generate(text, { voice: voice.id });

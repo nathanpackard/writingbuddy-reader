@@ -2,10 +2,13 @@
 // The page's side of the downloadable voices (tts-worker.js): which there are, download, remove,
 // and the clips they make.
 
-// Piper voices, each downloaded by itself. Only ones whose recordings may be used freely, credited.
+// Piper voices. Only ones whose recordings may be used freely, credited. A voice that `shares`
+// another's model is a different speaker in it: it comes with that download.
 const PIPER_VOICES = {
-  "piper:libritts": { name: "LibriTTS (US)", path: "en/en_US/libritts_r/medium/en_US-libritts_r-medium", size: "80 MB", credit: "LibriTTS-R, CC BY 4.0 (openslr.org/141)" },
-  "piper:cori": { name: "Cori (UK)", path: "en/en_GB/cori/medium/en_GB-cori-medium", size: "65 MB", credit: "Hi-Fi TTS dataset, NVIDIA, CC BY 4.0 (openslr.org/109)" },
+  "piper:libritts": { name: "LibriTTS (US, female)", path: "en/en_US/libritts_r/medium/en_US-libritts_r-medium", size: "80 MB", credit: "LibriTTS-R, CC BY 4.0 (openslr.org/141)" },
+  "piper:libritts-male": { name: "LibriTTS (US, male)", path: "en/en_US/libritts_r/medium/en_US-libritts_r-medium", speaker: 7, shares: "piper:libritts" },
+  "piper:northern": { name: "Northern English (UK, male)", path: "en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium", size: "65 MB", credit: "Northern English male recordings, CC BY-SA 4.0 (openslr.org/83)" },
+  "piper:cori": { name: "Cori (UK, female)", path: "en/en_GB/cori/medium/en_GB-cori-medium", size: "65 MB", credit: "Hi-Fi TTS dataset, NVIDIA, CC BY 4.0 (openslr.org/109)" },
 };
 const KOKORO_VOICES = {
   af_heart: "Heart ★ (US, female)", af_bella: "Bella ★ (US, female)", af_nicole: "Nicole (US, female, soft)",
@@ -14,7 +17,7 @@ const KOKORO_VOICES = {
   bm_lewis: "Lewis (UK, male)", bm_daniel: "Daniel (UK, male)", bf_isabella: "Isabella (UK, female)",
 };
 const engineOf = (id) => (PIPER_VOICES[id] ? "piper" : "kokoro");
-const voiceSpec = (id) => (PIPER_VOICES[id] ? { engine: "piper", path: PIPER_VOICES[id].path } : { engine: "kokoro", id });
+const voiceSpec = (id) => (PIPER_VOICES[id] ? { engine: "piper", path: PIPER_VOICES[id].path, speaker: PIPER_VOICES[id].speaker } : { engine: "kokoro", id });
 
 const flag = {
   get(k) { try { return localStorage.getItem("wb." + k) === "yes"; } catch { return false; } },
@@ -27,7 +30,7 @@ const neural = {
   wanted: [], busy: false,
 
   // which: "kokoro", or a Piper voice's id
-  has: (which) => flag.get(which),
+  has: (which) => flag.get(PIPER_VOICES[which]?.shares || which),
   ids() { return [...Object.keys(PIPER_VOICES).filter((id) => this.has(id)), ...(this.has("kokoro") ? Object.keys(KOKORO_VOICES) : [])]; },
 
   call(job, data = {}) {

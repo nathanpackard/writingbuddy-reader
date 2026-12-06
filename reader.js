@@ -386,7 +386,11 @@ function menu() {
   const out = document.createElement("p");
   const heading = (text) => body.append(Object.assign(document.createElement("h4"), { textContent: text }));
   heading("Piper voices: quick enough to read live");
-  for (const [id, v] of Object.entries(PIPER_VOICES)) item(neural.has(id) ? `Remove ${v.name}` : `⬇ Download ${v.name}, ${v.size}`, () => toggleVoice(id));
+  for (const [id, v] of Object.entries(PIPER_VOICES)) {
+    if (v.shares) continue;  // comes with the voice it shares
+    const names = [v.name, ...Object.values(PIPER_VOICES).filter((o) => o.shares === id).map((o) => o.name)].join(" + ");
+    item(neural.has(id) ? `Remove ${names}` : `⬇ Download ${names}, ${v.size}`, () => toggleVoice(id));
+  }
   heading("Kokoro voices: more natural, slow on most phones");
   item(neural.has("kokoro") ? "Remove the Kokoro voices" : "⬇ Download the Kokoro voices, 100 MB", () => toggleVoice("kokoro"));
   if (neural.has("kokoro")) {
@@ -397,7 +401,7 @@ function menu() {
   if (neural.ids().length) item("Test the downloaded voice", (button) => testVoice(button, out));
   item("Sign out (forget the token on this device)", () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); });
   body.append(out, Object.assign(document.createElement("p"), { className: "hint", textContent:
-    "Piper voices (rhasspy/piper-voices), pronunciation by eSpeak NG (GPL-3). Recordings: " + Object.values(PIPER_VOICES).map((v) => v.credit).join("; ") + "." }));
+    "Piper voices (rhasspy/piper-voices), pronunciation by eSpeak NG (GPL-3). Recordings: " + Object.values(PIPER_VOICES).map((v) => v.credit).filter(Boolean).join("; ") + "." }));
   ask("Menu", body, null);
 }
 
