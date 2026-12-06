@@ -108,3 +108,4 @@ Summary: The lock screen shows skip back and skip forward buttons again, and eac
 Title: Restore lock-screen skip buttons that the phone shows
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Restore lock-screen skip buttons that the phone shows”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
