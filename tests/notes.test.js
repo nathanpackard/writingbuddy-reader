@@ -1,25 +1,56 @@
 // Run with: node tests/notes.test.js
-// Checks that a comment written by addComment is read back whole by parseComments.
+// Checks that comments written by addComment sit under "## Open" and are read back whole by parseComments,
+// and that comments in WritingBuddy's own form are read correctly.
 const assert = require("node:assert");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
 
-const box = {};
+const box = { crypto: require("node:crypto").webcrypto };
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "notes.js"), "utf8") + "\nthis.addComment = addComment; this.parseComments = parseComments;", box);
 const { addComment, parseComments } = box;
 
-let file = addComment("# Comments\n", { text: "Cut this.\nIt drags.", section: "Chapter 1", anchor: "chapter-1", passage: "It was a dark night." });
-file = addComment(file, { text: "Nice image", section: "", anchor: "", passage: "Rain fell." });
+const app = `# Comments
+
+Intro text.
+
+## Open
+
+### Chapter 4: restructure
+<!-- id:t-b6a42ad7 -->
+- **Stage:** todo
+- **Added:** 2026-11-10
+- **Section:** 1.6-participatory-authorship
+
+Restructure it.
+Second line.
+
+## Later
+
+### Someday
+<!-- id:t-00000001 -->
+- **Added:** 2026-11-11
+
+Later thing.
+`;
+let file = addComment(app, { text: "Cut this.\nIt drags.", section: "chapter-1", passage: "It was a dark night.", id: "c-12345678" });
+file = addComment(file, { text: "Mark for Arthur", todo: true, id: "c-87654321" });
 const list = parseComments(file);
 
-assert.strictEqual(list.length, 2);
-assert.strictEqual(list[0].section, "Chapter 1");
-assert.strictEqual(list[0].anchor, "chapter-1");
-assert.strictEqual(list[0].passage, "It was a dark night.");
-assert.strictEqual(list[0].text, "Cut this.\nIt drags.");
-assert.strictEqual(list[1].section, "");
-assert.strictEqual(list[1].anchor, "");
-assert.strictEqual(list[1].text, "Nice image");
+assert.deepStrictEqual(list.map((c) => c.group), ["Open", "Open", "Open", "Later"]);
+assert.strictEqual(list[0].section, "1.6-participatory-authorship");
+assert.strictEqual(list[0].stage, "todo");
+assert.strictEqual(list[0].text, "Restructure it.\nSecond line.");
+assert.strictEqual(list[1].title, "Cut this.");
+assert.strictEqual(list[1].id, "c-12345678");
+assert.strictEqual(list[1].stage, "");
+assert.strictEqual(list[1].section, "chapter-1");
+assert.strictEqual(list[1].passage, "It was a dark night.");
+assert.strictEqual(list[1].text, "Cut this.\nIt drags.");
+assert.strictEqual(list[2].stage, "todo");
+assert.strictEqual(list[3].title, "Someday");
+assert.ok(file.indexOf("Mark for Arthur") < file.indexOf("## Later"));
+
+assert.ok(parseComments(addComment("# Comments\n", { text: "First" }))[0].group === "Open");
 console.log("notes tests passed");

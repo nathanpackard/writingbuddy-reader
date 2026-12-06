@@ -265,3 +265,69 @@ Here's a prompt you can give Bugalug (its support or feedback channel, or whiche
 
 If you want an answer sooner, there's a shortcut: paste one real comment from hiddenTreasures (with its file name) into this chat. I can then make the reader match writingbuddy's format without that feature.
 
+
+## 2026-12-06 01:08
+
+**Creator:**
+
+> okay, you should have access to hiddenTreasures now
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _denied:_ Refused `git -C /home/nathanpackard/git/hiddenTreasures ls-files | grep -v "^manuscript/" | head -60`: git -C isn't read-only
+- _tool:_ Reading settings (context.json)
+- _tool:_ Running a command
+- _denied:_ Refused `cd /home/nathanpackard/git/hiddenTreasures && git ls-files | grep -v "^manuscript/" | head -60`: cd isn't one of the commands that run here
+- _tool:_ Reading a document (comments.md)
+- _tool:_ Reading a document (held-ideas.md)
+- _tool:_ Running a command
+- _denied:_ Refused `grep -n "^## \|^- \*\*[A-Za-z ]*:\*\*\|<!-- " /home/nathanpackard/git/hiddenTreasures/docs/comments.md | grep -v "^.*<!-- id:" | sed 's/\(\*\*[A-Za-z ]*:\*\*\).…`: grep isn't one of the commands that run here
+- _tool:_ Searching the code
+I found the real comments file in hiddenTreasures. I'm reading more of it now to learn the format: the sections and fields, and how a comment points to a passage.
+
+- _tool:_ Running a command
+- _tool:_ Running a command
+- _denied:_ Refused `grep -n -E "^## |Passage|Quote|On the passage|Stage:\*\* (done|later|doing)|Stage:\*\* [a-z]+" /home/nathanpackard/git/hiddenTreasures/docs/comments.md | sed -E…`: grep isn't one of the commands that run here
+- _tool:_ Reading a document (comments.md)
+- _tool:_ Running a command
+- _tool:_ Writing the page's script (notes.js)
+- _change:_ Changing notes.js
+- _tool:_ Writing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+- _tool:_ Running a command
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Reading the page's script (reader.js)
+I'm updating the comment list to match the real format. It will show only the Open and Later comments, and comments with no place in the book will say so.
+
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Running a command
+- _denied:_ Refused `node tests/notes.test.js 2>&1 | head; true`: node isn't one of the commands that run here
+I rebuilt comments on the real format I found in hiddenTreasures, but I couldn't run the test or open the app.
+
+**What changed**
+- **Adding a comment:** Tap a sentence, tap 💬, type, and Save. The comment goes under **Open** in `docs/comments.md`, written the way WritingBuddy writes its own. It has a title, an id line, the date added, and the heading it belongs to. I also add the exact sentence, which WritingBuddy's comments don't have. If the portal drops that extra line when it re-saves, the comment still points to its section.
+- **"Mark it to do" box:** This is unticked by default. If you tick it, the comment is marked **to do**, which in WritingBuddy means Arthur may work on it by himself. Without the tick the comment is just a note, so Arthur won't act on it unasked.
+- **Contents list:** The **Comments** section in ☰ now lists your real comments from the **Open** and **Later** groups. Later ones are labelled "(later)". Tapping one jumps to its sentence, or to its section when only the section is known. The Done and Let go groups are left out.
+- **Comments with no section:** Tapping one shows a message saying it isn't tied to a place. Several of your existing ones have no section.
+- **Section names:** WritingBuddy sometimes names a section by a short form like `1.6-participatory-authorship`. When there's no exact match, the reader matches on the section number.
+
+**Try it:** Open hiddenTreasures. Look under ☰ → Comments for your existing comments and tap one. Then add a new comment and check it shows up in WritingBuddy's Comments panel.
+
+**Not checked**
+- I couldn't run the test (`tests/notes.test.js`, run with `node tests/notes.test.js`) or try this in a browser. I only read the code carefully.
+- I don't know all the **Stage** values WritingBuddy uses, only **to do**. A comment I add with no Stage may look different in its panel. Tell me what you see.
+- The 💬 icon is still my guess.
+
+Summary: Comments you add from the reader now go into the book's comments file in the same form WritingBuddy uses. Open and Later comments are listed under ☰ and jump to their place in the book.
+Title: Comments use WritingBuddy's real format and list in contents
+
+- _change:_ Checking the change (the app's check)…

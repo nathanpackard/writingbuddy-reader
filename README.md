@@ -34,9 +34,11 @@ pause between sentences.
 - Search the text
 - View the book's comments, philosophy and style notes
 - Edit a passage (✎), merge it with the next paragraph, or delete it
-- Comment on a passage (💬): it is saved in the book's comments file (`docs/comments.md`, or
-  `paths.comments` in `.writingbuddy/context.json`). Commented sentences are underlined with dots,
-  and all comments are listed under **Comments** in ☰, where tapping one jumps to its passage
+- Comment on a passage (💬): it is added under **Open** in the book's comments file
+  (`docs/comments.md`, or `paths.comments` in `.writingbuddy/context.json`), in the form
+  WritingBuddy uses, so it shows in WritingBuddy's Comments panel. Tick "Mark it to do" to let Arthur
+  work on it. Commented places are underlined with dots, and the Open and Later comments are listed
+  under **Comments** in ☰, where tapping one jumps to its place in the book
 
 Edits and comments are commits made straight to the book's repository on GitHub (git history is
 the way back). Run `git pull` in the book to see them in WritingBuddy.
