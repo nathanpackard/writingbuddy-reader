@@ -465,3 +465,59 @@ Summary: Tapping a comment that has no place in the book now opens its text inst
 Title: Open loose comments instead of showing an error
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Open loose comments instead of showing an error”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:14
+
+**Creator:**
+
+> should be off to the side, a clickalbe icon next to the section it is in (in the TOC). Also, is there a way to view, edit, or change state of a comment?
+
+**Coding assistant:**
+
+- _tool:_ Reading the page's script (notes.js)
+- _tool:_ Running a command
+Now I'll replace the add and parse functions with a version that also supports editing a comment's text and moving it between groups.
+
+- _tool:_ Editing the page's script (notes.js)
+- _change:_ Changing notes.js
+- _tool:_ Editing the page's script (notes.js)
+- _change:_ Changing notes.js
+- _tool:_ Editing the page's script (notes.js)
+- _change:_ Changing notes.js
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Editing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+- _tool:_ Editing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+The work is done. I haven't run any of it, so this is a summary of what I built and what to check.
+
+**What changed**
+- **Icon beside the section:** Comments no longer appear as extra lines. A section that has Open or Later comments now shows a small 💬 with a count on the right of its line in ☰. Tap it to open that section's comments. The section line itself still works as before and jumps to the section.
+- **View, edit and change state:** Each comment opens as a card with these controls:
+  - **Go to it** jumps to its place in the book.
+  - **Edit** changes the note. It only changes the note text, so the comment's section, date and stage lines stay as they are.
+  - **State menu:** Open, Open and to do (Arthur works on it), Later, Done, Let go. It moves the comment to that group in the comments file, and sets or clears **Stage: todo**. Moving to Done, Let go or Later also clears the to-do mark, so Arthur doesn't pick it up.
+- **Comments with no section:** They stay in the "not tied to a section" box. Tapping one opens the same card.
+
+**Try it:** Open hiddenTreasures, open ☰, and tap a 💬 beside a section. Then change one comment's state and check it moved in WritingBuddy's Comments panel.
+
+**Not checked**
+- I couldn't run the test (`node tests/notes.test.js`), which now covers editing, stage changes and moving comments, or open the app.
+- Done and Let go comments don't appear in the reader. Once you move one there, you can only move it back from WritingBuddy.
+- I don't know the other Stage values WritingBuddy uses besides "todo". If a state you expect is missing, tell me.
+- Bookmarks are still inline lines under their section, not an icon. Say so if you want those as an icon too.
+
+Summary: Each section in the contents now shows a 💬 count that opens its comments. From there you can jump to a comment, edit its note, or change its state, and the changes are saved to the book's comments file.
+Title: Comment icon in contents; view, edit and change state
+
+- _change:_ Checking the change (the app's check)…
