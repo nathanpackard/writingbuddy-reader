@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "id": "writingbuddy-reader",
+  "name": "writingbuddy reader",
+  "description": "writingbuddy reader: added to Bugalug from an existing folder. How to start and check it is still to be set up: ask the coding assistant to work it out.",
+  "hosting": "platform",
+  "runtime": {
+    "port": 8800,
+    "start": [
+      "python3",
+      "-m",
+      "http.server",
+      "{port}"
+    ],
+    "health": "/"
+  },
+  "check": [
+    "true"
+  ],
+  "toolkits": {},
+  "capabilities": {
+    "required": [],
+    "optional": []
+  },
+  "deviations": []
+}
