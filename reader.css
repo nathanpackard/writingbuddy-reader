@@ -2,6 +2,7 @@
 .book img { height: auto; }
 .book .has-comment { text-decoration: underline dotted var(--accent); text-underline-offset: 4px; }
 #comments .hit { font-size: .8rem; }
+.book .peek { background: var(--hl); outline: 2px solid var(--accent); border-radius: 3px; }
 #bmCount:empty { display: none; }
 #bmCount { margin-left: 2px; }
 .cmt-badge { margin-left: auto; flex-shrink: 0; border: 0; border-radius: 10px; padding: 0 7px; background: var(--hl-block); color: var(--ink); font-size: .75rem; line-height: 1.6; cursor: pointer; }

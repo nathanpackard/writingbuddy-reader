@@ -775,3 +775,41 @@ Title: Guard the bookmark count so a stale page can't break it
 
 - _change:_ Checking the change (the app's check)…
 - _change:_ Checked ✓ (check passed) and saved as a version: “Guard the bookmark count so a stale page can't break it”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:53
+
+**Creator:**
+
+> when I follow a current bookmark, don't move the current reading position until it is clicked on. That way, the user can still go back to reading if they clicked it in error. (otherwise they could lose their current place)
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _denied:_ Refused `grep -n 'getElementById\|const \$ ' reader.js | head -3; grep -n -A 14 '\$("book").onclick' reader.js | head -24`: grep isn't one of the commands that run here
+- _tool:_ Searching the code
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+**What changed:** Tapping a bookmark in the 🔖 list no longer moves your reading place. The page scrolls to the bookmarked sentence and highlights it for a couple of seconds. A short message says: "Tap the sentence to read from here, or “Back to reading” to return."
+- Tap the bookmarked sentence to move your place there. It's then saved and read aloud from there.
+- Tap **Back to reading**, which appears when your place is off screen, to return to where you were. Nothing is lost.
+
+Only bookmarks work this way. Jumping from a comment's "Go to it" and from the contents still moves your place.
+
+**Try it:** Read a few sentences in, then open 🔖 and tap a bookmark far away. Tap **Back to reading** and check you land on your original sentence. Then tap a bookmark again and tap its sentence, and check the place moves there.
+
+**Not checked**
+- I haven't opened the app.
+- Opening the 🔖 list pauses reading aloud, as other dialogs do. Press play to resume.
+- If your place is already on screen when you peek, **Back to reading** won't show, because nothing has moved out of view.
+- I didn't add a test for this. It depends on scrolling and tapping, and the project has no way to test the page.
+
+Summary: Following a bookmark now just looks at it without losing your reading place. You tap the sentence to move there, or use Back to reading to return.
+Title: Bookmark jumps no longer move the reading place
+
+- _change:_ Checking the change (the app's check)…

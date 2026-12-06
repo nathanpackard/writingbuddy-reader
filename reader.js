@@ -481,6 +481,17 @@ function renderBookmarks() {
   showBookmarked();
 }
 
+// Look at a bookmark without moving the reading place: scroll to it and flash it. Tapping the sentence
+// moves the place there; "Back to reading" returns to where reading was (so a mistaken tap loses nothing).
+function peek(i) {
+  const el = items[i]?.el;
+  if (!el) return;
+  el.scrollIntoView({ block: "center" });
+  el.classList.add("peek");
+  setTimeout(() => el.classList.remove("peek"), 2500);
+  status("Tap the sentence to read from here, or “Back to reading” to return.");
+}
+
 // The 🔖 button in the top bar: add (or remove) a bookmark at the current sentence, or go to one.
 // The list is built fresh each time it is opened.
 function showBookmarks() {
@@ -498,7 +509,7 @@ function showBookmarks() {
     const row = Object.assign(document.createElement("div"), { className: "bm-row" });
     const a = Object.assign(document.createElement("a"), { href: "#", className: "hit" });
     a.append(r.text.slice(0, 90), ...(r.section ? [Object.assign(document.createElement("small"), { textContent: r.section })] : []));
-    a.onclick = (e) => { e.preventDefault(); $("dialog").close(); go(r.i, "center"); };
+    a.onclick = (e) => { e.preventDefault(); $("dialog").close(); peek(r.i); };
     const x = Object.assign(document.createElement("button"), { type: "button", textContent: "✕", title: "Remove" });
     x.onclick = () => {
       bookmarks.splice(bookmarks.indexOf(r.b), 1);
