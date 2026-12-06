@@ -646,7 +646,10 @@ async function renderComments() {
     a.title = c.text.slice(0, 300);
     a.onclick = (e) => {
       e.preventDefault();
-      if (at === undefined) return status("This comment isn't tied to a place in the book.", true);
+      if (at === undefined) {  // no place to jump to: show the comment itself
+        const note = c.section ? `Its section (${c.section}) isn't in the book now.\n\n` : "Not tied to a section.\n\n";
+        return ask(c.title, Object.assign(document.createElement("pre"), { textContent: note + c.text }), null);
+      }
       go(at, "center");
       $("tocSide").classList.remove("open");
     };
