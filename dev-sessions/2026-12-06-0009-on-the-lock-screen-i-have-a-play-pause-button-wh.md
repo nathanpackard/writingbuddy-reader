@@ -813,3 +813,4 @@ Summary: Following a bookmark now just looks at it without losing your reading p
 Title: Bookmark jumps no longer move the reading place
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Bookmark jumps no longer move the reading place”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
