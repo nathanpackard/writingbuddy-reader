@@ -189,3 +189,79 @@ Summary: Comments on a passage are now one simple 💬 action that saves to the 
 Title: One comment type, listed in the contents, with 💬 icon
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “One comment type, listed in the contents, with 💬 icon”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 00:52
+
+**Creator:**
+
+> try again, note that comments are in hiddenTreasures, which you hsould be able ot see now
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _denied:_ Refused `ls /home/nathanpackard/git/ 2>&1 | head -30; git grep -n -i "hiddenTreasures" | head`: ls isn't one of the commands that run here
+- _tool:_ Looking for files named /home/nathanpackard/git/*hidden*/**/*omment*
+- _tool:_ Looking for files named /home/nathanpackard/git/*/.writingbuddy/context.json
+- _tool:_ Reading hiddenTreasures
+- _denied:_ Kept out of hiddenTreasures: outside the app
+- _tool:_ Reading settings (context.json)
+- _denied:_ Kept out of context.json: outside the app
+I still can't see hiddenTreasures. This session only reaches the reader's own code, and the read access hasn't come through yet. I tried the book's folder and its settings file, and both were refused as outside the app.
+
+Here's what would unblock me:
+- **Grant read access** on the Bugalug page for this app, then send me any message and I'll look at the real comments and match them. The access may not have been saved, or it may apply only to a new session.
+- **Or paste one real comment** from hiddenTreasures, with the name of the file it's in. I'll make the reader read and write exactly that.
+
+I haven't changed anything this turn. My guessed format from last time is still in place.
+
+
+## 2026-12-06 00:54
+
+**Creator:**
+
+> does bugalug allow me to give writingbuddy-reader access to a book (hiddenTreasures)? If so, how? If not, give me an ai proompt to give to bugalug to fix this
+
+**Coding assistant:**
+
+I think so, but I can't see the Bugalug page, so I can't give you exact button names. The setup I run under says the creator can grant read access on this page. It also says this app currently has no context attached ("context: none"). That's probably why I can't see hiddenTreasures.
+
+**What to try**
+1. On the Bugalug page for this app, look for a place to attach or grant access to data. It might be called "context", "data access" or "grant read access".
+2. Pick the hiddenTreasures book and choose read-only.
+3. Send me any message afterwards. I only find out about the access when you write to me.
+
+If you can't find that option, or the book isn't in the list, give Bugalug this prompt (or the support channel it points to):
+
+> The app "writingbuddy reader" needs read-only access to one of my books, "hiddenTreasures" (the WritingBuddy book folder in my git folder, with its `.writingbuddy/context.json` and `docs/` folder). Its coding assistant says it has no context attached and can't see the book. Please let me attach hiddenTreasures to this app as a read-only context, or tell me where on the page to do that. The assistant only needs to read how WritingBuddy saves comments on a passage, so it can make the reader write and read comments in the same format. It shouldn't be able to change the book.
+
+If granting access isn't possible, pasting one real comment from hiddenTreasures (with its file name) will do the same job.
+
+
+## 2026-12-06 00:55
+
+**Creator:**
+
+> I don't think it is posible, but it hsould be. Give me a prompt to fix it
+
+**Coding assistant:**
+
+Here's a prompt you can give Bugalug (its support or feedback channel, or whichever assistant builds Bugalug itself):
+
+> **Feature request: let me share a book with the coding assistant of my reader app**
+>
+> I have an app, "writingbuddy reader", that reads and edits WritingBuddy books from GitHub. I also have a WritingBuddy book called "hiddenTreasures" on my computer. The reader app has to match how WritingBuddy saves things like comments in a book's files.
+>
+> Today, the coding assistant for the reader app is told its context is "none". It says my data isn't its to touch, and that I can grant read access on the page. I can't find any way to do that, so it can't see how WritingBuddy stores comments and has to guess.
+>
+> Please add a way for me to do the following:
+> 1. From an app's page, pick one of my books or contexts (here, hiddenTreasures) and grant that app's coding assistant **read-only** access to it.
+> 2. Allow read-only access to just that book. It shouldn't reach other books or other files on my computer.
+> 3. Show clearly on the page which book is shared. Let me turn the sharing off at any time.
+> 4. Tell the assistant when access is granted or removed, so it doesn't need me to say so in a message.
+> 5. Keep the coding assistant from changing the book, even with access. It can read files and nothing else.
+>
+> If a toolkit already covers this (the "contexts" or "data-vault" toolkits look related), please say which one and how to use it. If this is already possible, tell me exactly where on the page to do it.
+
+If you want an answer sooner, there's a shortcut: paste one real comment from hiddenTreasures (with its file name) into this chat. I can then make the reader match writingbuddy's format without that feature.
+
