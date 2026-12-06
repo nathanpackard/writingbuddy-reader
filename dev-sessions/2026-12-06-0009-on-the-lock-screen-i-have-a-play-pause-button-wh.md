@@ -87,3 +87,24 @@ Title: Lock screen uses sentence skip buttons only
 
 - _change:_ Checking the change (the app's check)…
 - _change:_ Checked ✓ (check passed) and saved as a version: “Lock screen uses sentence skip buttons only”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 00:16
+
+**Creator:**
+
+> Now I don't see the arrows on the lock screen
+
+**Coding assistant:**
+
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+**What changed:** I put the lock-screen buttons back to how they were. Your phone shows the "previous/next" buttons, the arrow with a line, and doesn't show the double-arrow ones. So the double arrows can't be offered there. These buttons still move one sentence, even though the icon looks like your section buttons.
+
+**Try it:** Start playback and lock the phone. The back and forward buttons should be there again, and each press should move one sentence.
+
+**Not checked:** I haven't seen it on a phone. I also didn't add a test. The project has no test setup, and these buttons only exist on a real phone. I can build a test setup as a separate step if you want one.
+
+Summary: The lock screen shows skip back and skip forward buttons again, and each press moves one sentence. Your phone draws its own icons for them, so they don't match the on-page arrows.
+Title: Restore lock-screen skip buttons that the phone shows
+
+- _change:_ Checking the change (the app's check)…
