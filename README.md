@@ -32,10 +32,11 @@ pause between sentences.
 - Read, with the cover, images and contents
 - Listen, in the device's own voices, or in downloaded neural voices (see below)
 - Search the text
-- View the book's ideas, TODOs, reader responses, philosophy and style notes
+- View the book's comments, philosophy and style notes
 - Edit a passage (✎), merge it with the next paragraph, or delete it
-- Comment on a passage (💡): an idea, question, pushback or story shows up under **Captured** in
-  WritingBuddy's ideas; a reader note goes into the reader responses
+- Comment on a passage (💬): it is saved in the book's comments file (`docs/comments.md`, or
+  `paths.comments` in `.writingbuddy/context.json`). Commented sentences are underlined with dots,
+  and all comments are listed under **Comments** in ☰, where tapping one jumps to its passage
 
 Edits and comments are commits made straight to the book's repository on GitHub (git history is
 the way back). Run `git pull` in the book to see them in WritingBuddy.

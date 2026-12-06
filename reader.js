@@ -467,6 +467,7 @@ async function load() {
   bookmarks = store.get("bookmarks", []);
   renderBookmarks();
   renderDocs();
+  try { await renderComments(); } catch (e) { status(e.message, true); }
   go(restore(place));
 }
 
@@ -513,10 +514,10 @@ function search(q) {
   if (q.length >= 2) $("results").prepend(`${hits.length} found${hits.length > 40 ? ", first 40 shown" : ""}`);
 }
 
-// The book's notes, as they're written: ideas, TODOs, reader responses, philosophy, style.
+// The book's notes, as they're written: comments, philosophy, style.
 function renderDocs() {
   const { paths, documents } = source.config;
-  const wanted = [...new Set([paths.ideas, paths.todos, paths.responses, ...Object.values(documents)])].filter((p) => source.files.has(p));
+  const wanted = [...new Set([paths.comments, ...Object.values(documents)])].filter((p) => source.files.has(p));
   $("docs").replaceChildren(...wanted.map((path) => {
     const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: path.split("/").pop() });
     a.onclick = async (e) => {
@@ -590,27 +591,46 @@ function editPassage() {
   });
 }
 
-// A comment on the passage: an idea (shown among WritingBuddy's ideas) or a reader's note.
+// A comment on the passage, saved in the book's comments file (where WritingBuddy keeps them).
 function comment() {
   const it = items[idx];
   if (!it || !source.canWrite) return;
   const s = sections[it.sec], section = s?.title, anchor = s?.el.id;
-  const { paths } = source.config;
-  const kind = document.createElement("select");
-  if (!paths.items) kind.append(new Option("Idea", "idea"), new Option("Question", "question"), new Option("Pushback", "pushback"), new Option("Story", "story"));
-  kind.append(new Option("Reader note (not an idea)", "note"));
-  const body = document.createElement("div");
-  body.append(kind, Object.assign(document.createElement("p"), { textContent: `On: “${it.t}”` }));
-  ask("Comment on this passage", body, async (text) => {
+  ask("Comment on this passage", `“${it.t}”`, async (text) => {
     if (!text.trim()) throw new Error("The comment is empty.");
-    const about = { text, section, anchor, passage: it.t };
-    if (kind.value === "note") {
-      await source.commit(paths.responses, `Reader note on § ${section}`, (old) => addResponse(old, { ...about, name: it.file.split("/").pop() }), "# Reader Responses\n\n");
-    } else {
-      await source.commit(paths.ideas, `Captured an ${kind.value === "idea" ? "idea" : "idea (" + kind.value + ")"} on § ${section}`,
-        (old) => addIdea(old, { ...about, kind: kind.value }), "# Held Ideas\n\n");
-    }
+    await source.commit(source.config.paths.comments, `Comment on § ${section || it.file}`,
+      (old) => addComment(old, { text, section, anchor, passage: it.t }), "# Comments\n");
   });
+  $("dialogText").placeholder = "Your comment";
+  $("dialogText").focus();
+}
+
+// The book's comments: marked in the text, and listed under ☰ so each can be jumped to.
+function commentItem(c) {
+  const here = items.map((it, i) => i).filter((i) => items[i].t === c.passage);
+  const inSection = here.find((i) => c.anchor && sections[items[i].sec]?.el.id === c.anchor);
+  return inSection ?? here[0] ?? anchors[c.anchor];
+}
+
+async function renderComments() {
+  const path = source.config.paths.comments, box = $("comments");
+  document.querySelectorAll(".has-comment").forEach((e) => e.classList.remove("has-comment"));
+  const list = source.files.has(path) ? parseComments(await source.text(path)) : [];
+  box.replaceChildren(...list.map((c) => {
+    const at = commentItem(c);
+    if (at !== undefined) items[at].el.classList.add("has-comment");
+    const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: `💬 ${c.text || c.title}`.slice(0, 120) });
+    if (c.section) a.title = "§" + c.section;
+    a.onclick = (e) => {
+      e.preventDefault();
+      if (at === undefined) return status("That passage is no longer in the book.", true);
+      go(at, "center");
+      $("tocSide").classList.remove("open");
+    };
+    return a;
+  }));
+  if (!list.length) box.textContent = "None yet. Tap a sentence, then 💬 at the top.";
+  $("commentsTitle").textContent = "Comments" + (list.length ? ` (${list.length})` : "");
 }
 
 async function open(repo, secret) {

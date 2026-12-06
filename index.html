@@ -20,7 +20,7 @@
   <button id="tocToggle" class="icon toc-toggle needs-book" title="Contents" aria-label="Contents">☰</button>
   <div class="title"><span id="bookTitle">WritingBuddy reader</span></div>
   <button id="bookmarkBtn" class="icon needs-book" title="Bookmark this sentence (B)" aria-label="Bookmark this sentence">🔖</button>
-  <button id="noteBtn" class="icon needs-write" title="Comment on this passage: an idea or a note (N)" aria-label="Comment">💡</button>
+  <button id="noteBtn" class="icon needs-write" title="Comment on this passage (N)" aria-label="Comment">💬</button>
   <button id="editBtn" class="icon needs-write" title="Edit, merge or delete this passage (E)" aria-label="Edit this passage">✎</button>
   <button id="menuBtn" class="icon needs-book" title="Menu" aria-label="Menu">⋮</button>
 </header>
@@ -38,6 +38,7 @@
     <input id="search" type="search" placeholder="Search the book" aria-label="Search the book">
     <div id="results"></div>
     <details open><summary id="bookmarksTitle">Bookmarks</summary><div id="bookmarks"></div></details>
+    <details open><summary id="commentsTitle">Comments</summary><div id="comments"></div></details>
     <details open><summary>Contents</summary><nav id="toc" class="toc" aria-label="Contents"></nav></details>
     <details><summary>Notes and documents</summary><div id="docs"></div></details>
   </div></aside>

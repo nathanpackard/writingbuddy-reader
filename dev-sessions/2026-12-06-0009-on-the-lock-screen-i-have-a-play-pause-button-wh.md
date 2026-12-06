@@ -109,3 +109,83 @@ Title: Restore lock-screen skip buttons that the phone shows
 
 - _change:_ Checking the change (the app's check)…
 - _change:_ Checked ✓ (check passed) and saved as a version: “Restore lock-screen skip buttons that the phone shows”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 00:48
+
+**Creator:**
+
+> * A change was just made to writingbuddy to remove ideas and TODOs and replace them with comments. The comments in writingbuddy-reader should reference the same comments as made when editing via writingbuddy and share the same icon. And, the process of adding a comment should be easy and clean.
+> * Links to comments should show up in the TOC from within writingbuddy-reader as well.
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _tool:_ Reading the page's script (notes.js)
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Asking you a question
+I'm waiting for you to say how I should learn writingbuddy's new comment format (a pasted sample, read access, or a guess). I haven't changed the app yet.
+
+
+## 2026-12-06 00:50
+
+**Creator:**
+
+> Guess and adjust
+
+**Coding assistant:**
+
+- _tool:_ Searching the code
+- _tool:_ Reading the page's script (github.js)
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Searching the code
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Running a command
+- _denied:_ Refused `python3 - <<'EOF' import re p='/home/nathanpackard/git/writingbuddy-reader/notes.js' s=open(p).read() a=s.index('const CAPTURED') b=s.index('// Delete a block')…`: it uses '<' (expansion, redirection or a subshell)
+I'm switching to the Edit tool for the code changes. Bash only allows read-only commands here.
+
+- _tool:_ Writing the page's script (notes.js)
+- _change:_ Changing notes.js
+- _tool:_ Editing the page's script (github.js)
+- _change:_ Changing github.js
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's look (reader.css)
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Searching the code
+- _tool:_ Writing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+- _tool:_ Editing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+**What changed**
+- **One kind of comment:** The 💡 button is now 💬, and adding a comment is just a quote of the passage and a text box. The old idea, question and note choices are gone. Comments are saved to one file in the book, `docs/comments.md`. You can point to a different file with `paths.comments` in the book's settings.
+- **In the contents:** ☰ has a new **Comments** section listing every comment, with a count. Tapping one jumps to its passage. Commented sentences are underlined with dots in the text.
+- **Notes list:** The old ideas, TODO and reader-response files no longer show in "Notes and documents". The comments file does.
+
+**This is a guess, as you chose.** I couldn't see writingbuddy's real format. The reader writes and reads a block per comment, with a title, date, section, the passage quoted, then your text. Once you can show me one real comment from writingbuddy (or grant read access), I'll match it. The format lives in one place, so the fix is small. Your 💬 icon is also a guess. Tell me if writingbuddy uses a different one.
+
+**Try it**
+- Open a book, tap a sentence, tap 💬, type, and Save.
+- Open ☰ and check the new comment appears under **Comments**. Tap it to jump to the sentence.
+
+**Not checked**
+- I wrote a small test of saving and reading back a comment (`tests/notes.test.js`, run with `node tests/notes.test.js`). I couldn't run it here, and the app's own check doesn't run it.
+- I haven't tried any of this on a real book. Comments already made in writingbuddy won't show unless they happen to match my guessed format.
+
+Summary: Comments on a passage are now one simple 💬 action that saves to the book's comments file. All comments are listed in the contents panel, and each links to its passage. The format is a first guess at writingbuddy's and may need adjusting.
+Title: One comment type, listed in the contents, with 💬 icon
+
+- _change:_ Checking the change (the app's check)…
