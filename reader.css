@@ -1,5 +1,7 @@
 /* What the published reader adds to the app's style.css. */
 .book img { height: auto; }
+#backToReading { position: fixed; bottom: 150px; z-index: 6; }
+@media (min-width: 901px) { #backToReading { bottom: 100px; } }
 .play { width: 62px; height: 62px; flex-shrink: 0; }
 .play svg { width: 36px; height: 36px; }
 .tbtn { width: 46px; height: 46px; }
