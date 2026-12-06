@@ -478,11 +478,19 @@ function renderBookmarks() {
   showBookmarked();
 }
 
-// The bookmarks list (the 🔖▾ button in the top bar). Built fresh each time it is opened.
+// The 🔖 button in the top bar: add (or remove) a bookmark at the current sentence, or go to one.
+// The list is built fresh each time it is opened.
 function showBookmarks() {
   const body = document.createElement("div");
   const rows = bookmarkRows(bookmarks, restore, items, sections);
-  if (!rows.length) body.textContent = "None yet. Tap a sentence, then 🔖 at the top.";
+  const here = items[idx];
+  if (here) {
+    const marked = here.el.classList.contains("bm");
+    body.append(Object.assign(document.createElement("button"), { type: "button", className: "btn accent", style: "width:100%;margin-bottom:8px;text-align:left",
+      textContent: `${marked ? "Remove the bookmark from" : "Add a bookmark at"}: “${here.t.slice(0, 70)}”`,
+      onclick: () => { $("dialog").close(); toggleBookmark(); } }));
+  }
+  if (!rows.length) body.append("No bookmarks yet.");
   for (const r of rows) {
     const row = Object.assign(document.createElement("div"), { className: "bm-row" });
     const a = Object.assign(document.createElement("a"), { href: "#", className: "hit" });
@@ -513,7 +521,7 @@ function toggleBookmark() {
   bookmarks.sort((a, b) => a.idx - b.idx);
   store.set("bookmarks", bookmarks);
   renderBookmarks();
-  status(at >= 0 ? "Bookmark removed" : "Bookmarked. Find it under 🔖▾ at the top; tap 🔖 again to remove it.");
+  status(at >= 0 ? "Bookmark removed" : "Bookmarked. Tap 🔖 at the top to go to your bookmarks.");
 }
 
 function search(q) {
@@ -753,8 +761,7 @@ function start() {
   const tryOpen = (repo, secret) => open(repo, secret).catch((e) => showConnect(e.message));
   $("connect").onsubmit = (e) => { e.preventDefault(); tryOpen($("repo").value.trim(), $("token").value.trim()); };
   $("menuBtn").onclick = menu;
-  $("bookmarkBtn").onclick = toggleBookmark;
-  $("bookmarksBtn").onclick = showBookmarks;
+  $("bookmarkBtn").onclick = showBookmarks;
   $("editBtn").onclick = editPassage;
   $("noteBtn").onclick = comment;
   $("search").oninput = (e) => search(e.target.value);
