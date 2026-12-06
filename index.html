@@ -20,6 +20,7 @@
   <button id="tocToggle" class="icon toc-toggle needs-book" title="Contents" aria-label="Contents">☰</button>
   <div class="title"><span id="bookTitle">WritingBuddy reader</span></div>
   <button id="bookmarkBtn" class="icon needs-book" title="Bookmark this sentence (B)" aria-label="Bookmark this sentence">🔖</button>
+  <button id="bookmarksBtn" class="icon needs-book" title="Bookmarks" aria-label="Bookmarks">🔖▾<span id="bmCount" class="badge"></span></button>
   <button id="noteBtn" class="icon needs-write" title="Comment on this passage (N)" aria-label="Comment">💬</button>
   <button id="editBtn" class="icon needs-write" title="Edit, merge or delete this passage (E)" aria-label="Edit this passage">✎</button>
   <button id="menuBtn" class="icon needs-book" title="Menu" aria-label="Menu">⋮</button>
@@ -37,7 +38,6 @@
   <aside id="tocSide" class="toc-side"><div class="pane">
     <input id="search" type="search" placeholder="Search the book" aria-label="Search the book">
     <div id="results"></div>
-    <details open><summary id="bookmarksTitle">Bookmarks</summary><div id="bookmarks"></div></details>
     <details id="commentsBox" open hidden><summary>Comments not tied to a section</summary><div id="comments"></div></details>
     <details open><summary>Contents</summary><nav id="toc" class="toc" aria-label="Contents"></nav></details>
     <details><summary>Notes and documents</summary><div id="docs"></div></details>
@@ -71,6 +71,7 @@
 <script src="markdown.js"></script>
 <script src="github.js"></script>
 <script src="notes.js"></script>
+<script src="bookmarks.js"></script>
 <script src="voices.js"></script>
 <script src="reader.js"></script>
 </body>

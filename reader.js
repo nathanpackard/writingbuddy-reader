@@ -472,29 +472,34 @@ async function load() {
 }
 
 function renderBookmarks() {
-  const box = $("bookmarks");
-  document.querySelectorAll("#toc .bm-inline").forEach((e) => e.remove());
-  const lastIn = new Map(), loose = [];
-  for (const b of bookmarks) {
-    const row = Object.assign(document.createElement("div"), { className: "bm-row" });
-    const a = Object.assign(document.createElement("a"), { href: "#", textContent: b.t.slice(0, 90) });
-    a.onclick = (e) => { e.preventDefault(); go(restore(b), "center"); $("tocSide").classList.remove("open"); };
-    const x = Object.assign(document.createElement("button"), { textContent: "✕", title: "Remove" });
-    x.onclick = () => { bookmarks.splice(bookmarks.indexOf(b), 1); store.set("bookmarks", bookmarks); renderBookmarks(); };
-    row.append(a, x);
-    const link = sections[items[restore(b)]?.sec]?.link;
-    if (link) {  // inline: right under its section in the contents
-      row.classList.add("bm-inline");
-      (lastIn.get(link) || link).after(row);
-      lastIn.set(link, row);
-    } else loose.push(row);
-  }
-  box.replaceChildren(...loose);
-  if (!bookmarks.length) box.textContent = "None yet. Tap a sentence, then 🔖 at the top.";
-  $("bookmarksTitle").textContent = "Bookmarks" + (bookmarks.length ? ` (${bookmarks.length})` : "");
+  $("bmCount").textContent = bookmarks.length || "";
   document.querySelectorAll(".bm").forEach((e) => e.classList.remove("bm"));
   for (const b of bookmarks) items[restore(b)]?.el.classList.add("bm");
   showBookmarked();
+}
+
+// The bookmarks list (the 🔖▾ button in the top bar). Built fresh each time it is opened.
+function showBookmarks() {
+  const body = document.createElement("div");
+  const rows = bookmarkRows(bookmarks, restore, items, sections);
+  if (!rows.length) body.textContent = "None yet. Tap a sentence, then 🔖 at the top.";
+  for (const r of rows) {
+    const row = Object.assign(document.createElement("div"), { className: "bm-row" });
+    const a = Object.assign(document.createElement("a"), { href: "#", className: "hit" });
+    a.append(r.text.slice(0, 90), ...(r.section ? [Object.assign(document.createElement("small"), { textContent: r.section })] : []));
+    a.onclick = (e) => { e.preventDefault(); $("dialog").close(); go(r.i, "center"); };
+    const x = Object.assign(document.createElement("button"), { type: "button", textContent: "✕", title: "Remove" });
+    x.onclick = () => {
+      bookmarks.splice(bookmarks.indexOf(r.b), 1);
+      store.set("bookmarks", bookmarks);
+      renderBookmarks();
+      $("dialog").close();
+      showBookmarks();
+    };
+    row.append(a, x);
+    body.append(row);
+  }
+  ask(`Bookmarks${rows.length ? ` (${rows.length})` : ""}`, body, null);
 }
 
 const showBookmarked = () => $("bookmarkBtn").classList.toggle("on", !!items[idx]?.el.classList.contains("bm"));
@@ -508,7 +513,7 @@ function toggleBookmark() {
   bookmarks.sort((a, b) => a.idx - b.idx);
   store.set("bookmarks", bookmarks);
   renderBookmarks();
-  status(at >= 0 ? "Bookmark removed" : "Bookmarked. Find it under ☰ → Bookmarks; tap 🔖 again to remove it.");
+  status(at >= 0 ? "Bookmark removed" : "Bookmarked. Find it under 🔖▾ at the top; tap 🔖 again to remove it.");
 }
 
 function search(q) {
@@ -749,6 +754,7 @@ function start() {
   $("connect").onsubmit = (e) => { e.preventDefault(); tryOpen($("repo").value.trim(), $("token").value.trim()); };
   $("menuBtn").onclick = menu;
   $("bookmarkBtn").onclick = toggleBookmark;
+  $("bookmarksBtn").onclick = showBookmarks;
   $("editBtn").onclick = editPassage;
   $("noteBtn").onclick = comment;
   $("search").oninput = (e) => search(e.target.value);
