@@ -64,3 +64,25 @@ Title: Add lock-screen skip buttons and a Back to reading button
 
 - _change:_ Checking the change (the app's check)…
 - _change:_ Checked ✓ (check passed) and saved as a version: “Add lock-screen skip buttons and a Back to reading button”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 00:13
+
+**Creator:**
+
+> the back and forward button icons on the lock screen are inconsistent with the ones from the main control. The back with a lin vs the back button (goes backa  sentance). I want the sentance one
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+**What changed:** The lock screen now offers only the skip back and skip forward buttons. Phones draw those as double arrows, like your on-page sentence buttons, and each press moves one sentence. I removed the "previous/next track" buttons, since those are the arrow-with-a-line icons you didn't want. The lock screen draws its own icons, so I can't change how they look, only which kind of button is offered.
+
+**Try it:** Start playback, lock the phone, and check that the buttons beside play/pause are double arrows and move one sentence. Some phones may show the old buttons for a moment until playback restarts.
+
+**Not checked:** I haven't seen it on a phone. Which icons appear depends on the phone's software. I also didn't add a test. The project has no test setup, and the lock-screen buttons only exist on a real phone. Adding one would mean building a test setup first. I can do that as a separate step if you want.
+
+Summary: The lock screen now shows the double-arrow skip buttons, which move one sentence like the main controls. The arrow-with-a-line buttons are gone.
+Title: Lock screen uses sentence skip buttons only
+
+- _change:_ Checking the change (the app's check)…
