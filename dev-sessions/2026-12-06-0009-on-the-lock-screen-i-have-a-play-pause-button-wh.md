@@ -365,3 +365,39 @@ Summary: Comments now show inside the contents, right under the section they bel
 Title: Show comments inline under their contents sections
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Show comments inline under their contents sections”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:11
+
+**Creator:**
+
+> bookmarks and comments should be tied to a section normally. Are the comments tied to sections here? They show inline in WritingBuddy app, for instance
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _tool:_ Running a command
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+Yes, comments are tied to sections here, but only the ones that have a section recorded.
+
+- **What I found in hiddenTreasures:** `docs/comments.md` has 89 comments. 56 have a **Section** line, and those headings all exist in the manuscript, so they appear under the right section in ☰. The other 33 or so have no section recorded. Several are chapter-wide to-dos, like "Chapter 4: restructure…". They appear in the "Comments not tied to a section" box.
+- **Why WritingBuddy may show more inline:** It may place those 33 by some other cue, such as the chapter named in the title. I can't see WritingBuddy's code, so I'm not guessing. If you tell me where one of them shows inline in WritingBuddy, I'll match that rule.
+
+**What changed this turn:** Bookmarks now also sit under their section in ☰, indented, with the ✕ to remove them. Within a section, bookmarks come first and comments after. Bookmarks before the first heading stay in the Bookmarks box.
+
+**Try it:** Bookmark a sentence and open ☰. It should appear under that sentence's section.
+
+**Not checked**
+- I haven't opened this in a browser.
+- I didn't add a test, because bookmarks are page layout and the project has no way to test pages.
+- The comment-format test from before is still unrun.
+
+Summary: Bookmarks now sit under their section in the contents, like comments. Comments that name a section already appear there, and the rest are listed separately.
+Title: Show bookmarks inline under their contents sections
+
+- _change:_ Checking the change (the app's check)…

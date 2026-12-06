@@ -473,15 +473,23 @@ async function load() {
 
 function renderBookmarks() {
   const box = $("bookmarks");
-  box.replaceChildren(...bookmarks.map((b) => {
+  document.querySelectorAll("#toc .bm-inline").forEach((e) => e.remove());
+  const lastIn = new Map(), loose = [];
+  for (const b of bookmarks) {
     const row = Object.assign(document.createElement("div"), { className: "bm-row" });
     const a = Object.assign(document.createElement("a"), { href: "#", textContent: b.t.slice(0, 90) });
     a.onclick = (e) => { e.preventDefault(); go(restore(b), "center"); $("tocSide").classList.remove("open"); };
     const x = Object.assign(document.createElement("button"), { textContent: "✕", title: "Remove" });
     x.onclick = () => { bookmarks.splice(bookmarks.indexOf(b), 1); store.set("bookmarks", bookmarks); renderBookmarks(); };
     row.append(a, x);
-    return row;
-  }));
+    const link = sections[items[restore(b)]?.sec]?.link;
+    if (link) {  // inline: right under its section in the contents
+      row.classList.add("bm-inline");
+      (lastIn.get(link) || link).after(row);
+      lastIn.set(link, row);
+    } else loose.push(row);
+  }
+  box.replaceChildren(...loose);
   if (!bookmarks.length) box.textContent = "None yet. Tap a sentence, then 🔖 at the top.";
   $("bookmarksTitle").textContent = "Bookmarks" + (bookmarks.length ? ` (${bookmarks.length})` : "");
   document.querySelectorAll(".bm").forEach((e) => e.classList.remove("bm"));
@@ -645,7 +653,9 @@ async function renderComments() {
     const link = at === undefined ? null : sections[items[at].sec]?.link;
     if (at !== undefined) items[at].el.classList.add("has-comment");
     if (link) {  // inline: right under its section in the contents
-      (lastIn.get(link) || link).after(a);
+      let slot = lastIn.get(link) || link;
+      while (!lastIn.has(link) && slot.nextElementSibling?.classList.contains("bm-inline")) slot = slot.nextElementSibling;  // after its section's bookmarks
+      slot.after(a);
       lastIn.set(link, a);
     } else loose.push(a);
   }
