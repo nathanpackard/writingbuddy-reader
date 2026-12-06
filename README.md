@@ -46,7 +46,7 @@ the way back). Run `git pull` in the book to see them in WritingBuddy.
 ## Bookmarks
 
 - **Set:** tap a sentence, then 🔖 at the top. The sentence is underlined and 🔖 is highlighted.
-- **Jump:** ☰, then tap it under **Bookmarks**.
+- **Jump:** tap 🔖▾ at the top (a small count shows how many), then tap the bookmark. The list closes.
 - **Remove:** tap ✕ beside it there, or tap the sentence and 🔖 again.
 
 Bookmarks and your place are kept on that device only; they don't sync.

@@ -637,3 +637,74 @@ Title: Remove the to-do state from comments
 
 - _change:_ Checking the change (the app's check)…
 - _change:_ Checked ✓ (check passed) and saved as a version: “Remove the to-do state from comments”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:31
+
+**Creator:**
+
+> My suggestion for the web reader: give bookmarks their own 🔖 button in the top bar, next to the 🔖 that adds one. It opens a small list of bookmarks that you can tap to jump to or remove, and closes after a jump. The sidebar would then hold only search, Contents and Notes. The count would show as a small badge on the button.
+> 
+> That would also fix the empty list you're seeing, because I'd rebuild the list rather than patch the old one. I'd add a test for it.
+> 
+> Should I go ahead with that? The alternative is a lighter change: keep bookmarks in the sidebar but put them below the Contents, and collapse them by default. I think that's worse, because they'd still be in the Contents' scroll.
+
+**Coding assistant:**
+
+- _tool:_ Asking you a question
+I'm waiting for you to say whether to build the 🔖 list button in the top bar. I haven't changed anything.
+
+
+## 2026-12-06 01:31
+
+**Creator:**
+
+> Yes, build it (Recommended)
+
+**Coding assistant:**
+
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Running a command
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Writing the page's script (bookmarks.js)
+- _change:_ Changing bookmarks.js
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Writing the tests (bookmarks.test.js)
+- _change:_ Changing tests/bookmarks.test.js
+- _tool:_ Running a command
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Running a command
+The change is in place. I haven't run any of it.
+
+**What changed**
+- **New list button:** There's a new 🔖▾ button in the top bar, right after the 🔖 that adds a bookmark. A small count badge on it shows how many bookmarks you have, and it hides when there are none.
+- **The list:** Tapping the button opens the list. Each bookmark shows its sentence with its section underneath. Tapping one jumps to it and closes the list. ✕ removes one and reopens the list without it.
+- **Fresh each time:** The list is built from scratch every time you open it, so it can't show a stale or empty list.
+- **Sidebar and contents:** The sidebar now holds only search, Contents and Notes. Bookmarks no longer appear under the contents sections. The 💬 comment icons are unchanged.
+- **Test:** I added `tests/bookmarks.test.js`. It checks that bookmarks come out in book order with their section names, and that a removed one is gone and an empty list stays empty.
+
+**Try it:** Bookmark two sentences with 🔖, then tap 🔖▾. Both should be listed. Tap one to jump, then remove the other with ✕.
+
+**Not checked**
+- I couldn't run the test (`node tests/bookmarks.test.js`) or open the app.
+- Because I couldn't open it, I haven't seen how the button and badge fit on a narrow phone top bar. Tell me if the bar is crowded.
+- The list opens as a pop-up window, and a Close button dismisses it.
+- The earlier comment test is also still unrun.
+
+Summary: Bookmarks now have their own 🔖▾ button in the top bar, with a count. It opens a list where you can jump to a bookmark or remove it, and the sidebar no longer holds bookmarks.
+Title: Add a bookmarks list button to the top bar
+
+- _change:_ Checking the change (the app's check)…
