@@ -443,3 +443,25 @@ Summary: Comments with extra fields before their section, like ideas and thinker
 Title: Find comment sections even after Kind and Why held lines
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Find comment sections even after Kind and Why held lines”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:13
+
+**Creator:**
+
+> also, I see: This comment isn't tied to a place in the book.
+
+**Coding assistant:**
+
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+That message appeared when you tapped a comment with nowhere to jump to. Either it has no **Section** line, or its section isn't in the book now. Tapping one of those no longer shows an error. It now opens the comment, with a one-line note on why it has no place. The note says either "Not tied to a section" or "Its section (…) isn't in the book now".
+
+**Try it:** In ☰, tap a comment in the "not tied to a section" box. You should see its full text.
+
+**Not checked:** I haven't opened the app. If a comment you expect under a section still opens with the "isn't in the book now" note, tell me its title and I'll check why its section isn't found. That is likely to happen for `preface` and `material-embodiment`, which may be named differently in the manuscript.
+
+Summary: Tapping a comment that has no place in the book now opens its text instead of showing an error.
+Title: Open loose comments instead of showing an error
+
+- _change:_ Checking the change (the app's check)…
