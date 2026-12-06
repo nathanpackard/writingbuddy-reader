@@ -111,8 +111,19 @@ function highlight(scroll) {
   $("nowSection").textContent = !s ? "" : s.part && s.part !== s.title ? `${s.part} · ${s.title}` : s.title;
   $("progress").value = idx;
   if (scroll) it.el.scrollIntoView({ block: scroll });
+  watchCurrent(it.el);
   showBookmarked();
   store.set("pos", { idx, t: it.t });
+}
+
+// "Back to reading" appears when the current sentence has scrolled out of view.
+let watcher = null;
+function watchCurrent(el) {
+  const btn = $("backToReading");
+  if (!window.IntersectionObserver) return;
+  watcher?.disconnect();
+  watcher = new IntersectionObserver(([e]) => { btn.hidden = e.isIntersecting; });
+  watcher.observe(el);
 }
 
 function go(i, scroll = "center") {
@@ -174,10 +185,12 @@ function background() {
   } else keepAlive.pause();
   stayAwake(playing && !usingNeural());
   if (navigator.mediaSession) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+  if (playing) mediaKeys();  // some phones forget the skip buttons when new audio starts
 }
 // The lock screen's and headphones' buttons.
 function mediaKeys() {
-  const actions = { play: () => setPlaying(true), pause: () => setPlaying(false), previoustrack: () => go(idx - 1, "nearest"), nexttrack: () => go(idx + 1, "nearest") };
+  const back = () => go(idx - 1, "nearest"), forward = () => go(idx + 1, "nearest");
+  const actions = { play: () => setPlaying(true), pause: () => setPlaying(false), previoustrack: back, nexttrack: forward, seekbackward: back, seekforward: forward };
   for (const [name, fn] of Object.entries(actions)) try { navigator.mediaSession?.setActionHandler(name, fn); } catch {}
   keepAlive.onpause = () => { if (playing && usingNeural() && keepAlive.paused) setPlaying(false); };  // paused from outside
 }
@@ -639,6 +652,7 @@ function start() {
   $("noteBtn").onclick = comment;
   $("search").oninput = (e) => search(e.target.value);
 
+  $("backToReading").onclick = () => { items[idx]?.el.scrollIntoView({ block: "center", behavior: "smooth" }); };
   $("play").onclick = () => setPlaying(!playing);
   $("prevSent").onclick = () => go(idx - 1);
   $("nextSent").onclick = () => go(idx + 1);
