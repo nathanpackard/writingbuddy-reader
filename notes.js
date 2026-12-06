@@ -39,7 +39,8 @@ function parseComments(file) {
     if (id) cur.id = id[1];
     else if (field) cur[field[1].toLowerCase()] = field[1] === "Passage" ? field[2].replace(/^“|”$/g, "") : field[2].trim();
     else {
-      if (line.trim()) fields = false;
+      // The field lines run from the id to the first blank line; other fields (Kind, Why held…) are kept as text.
+      if (!line.trim()) fields = false;
       cur.text += line + "\n";
     }
   }
