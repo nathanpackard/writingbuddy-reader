@@ -742,3 +742,35 @@ Title: Merge bookmark add and list into one 🔖 button
 
 - _change:_ Checking the change (the app's check)…
 - _change:_ Checked ✓ (check passed) and saved as a version: “Merge bookmark add and list into one 🔖 button”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:39
+
+**Creator:**
+
+> on my phone: Cannot set properties of null (setting TextContent)
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _denied:_ Refused `cd /home/nathanpackard/git/writingbuddy-reader 2>/dev/null; git grep -n -o 'textContent = [^;]*' reader.js | head -20; git grep -n -o '\$("[A-Za-z]*")' reader.j…`: cd isn't one of the commands that run here
+- _tool:_ Searching the code
+- _denied:_ Refused `git grep -n -o 'id="[A-Za-z]*"' index.html | sed 's/.*id="//; s/"//' | sort -u | head -80`: | sed s/.*id="//; s/"// isn't a filter (head, tail, wc, sort, uniq, grep on what's piped in)
+- _tool:_ Searching the code
+- _tool:_ Searching the code
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+I couldn't reproduce this here, so I'm not certain of the cause. I made a likely fix, but I haven't run it.
+
+**What I think happened:** The code that updates the count on the 🔖 button expects a small badge element inside the button. That badge was added in the last two changes. If your phone had the new script but an older copy of the page saved, the badge wouldn't exist, and setting its text would fail with "Cannot set properties of null". I checked every element the code looks up against the page, and they all exist in the current files, so this stale-copy mix-up is my best explanation.
+
+**What I changed:** The reader now creates the badge itself if it's missing. It no longer fails when the page is out of step with the script.
+
+**Try it:** Reload the reader on your phone. If the error is still there, close the app fully and reopen it, or clear the site's data in Chrome. If it still appears after that, tell me what you were doing when it happened, such as opening a book, tapping 🔖 or adding a comment, and I'll trace it.
+
+**Not checked:** I haven't run the app. I didn't add a test, because this is a safeguard in the page, which the project has no way to test.
+
+Summary: The 🔖 count no longer breaks the reader if the page it loaded is slightly out of date, which should clear the "Cannot set properties of null" error.
+Title: Guard the bookmark count so a stale page can't break it
+
+- _change:_ Checking the change (the app's check)…
