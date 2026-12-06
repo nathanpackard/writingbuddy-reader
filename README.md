@@ -38,7 +38,7 @@ pause between sentences.
   (`docs/comments.md`, or `paths.comments` in `.writingbuddy/context.json`), in the form
   WritingBuddy uses, so it shows in WritingBuddy's Comments panel. Tick "Mark it to do" to let Arthur
   work on it. Commented places are underlined with dots, and the Open and Later comments are listed
-  under **Comments** in ☰, where tapping one jumps to its place in the book
+  in ☰ under their section in the contents, where tapping one jumps to its place in the book
 
 Edits and comments are commits made straight to the book's repository on GitHub (git history is
 the way back). Run `git pull` in the book to see them in WritingBuddy.
