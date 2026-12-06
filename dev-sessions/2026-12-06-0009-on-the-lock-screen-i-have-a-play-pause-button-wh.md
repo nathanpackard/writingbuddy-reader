@@ -401,3 +401,45 @@ Summary: Bookmarks now sit under their section in the contents, like comments. C
 Title: Show bookmarks inline under their contents sections
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Show bookmarks inline under their contents sections”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:13
+
+**Creator:**
+
+> (i'm talking about the TOC) they should render properly in the TOC
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _tool:_ Running a command
+- _tool:_ Asking you a question
+I'm waiting for you to tell me what looks wrong in the contents, so I fix the right thing. I haven't changed anything this turn.
+
+
+## 2026-12-06 01:13
+
+**Creator:**
+
+> Comments aren't under sections
+
+**Coding assistant:**
+
+- _tool:_ Editing the page's script (notes.js)
+- _change:_ Changing notes.js
+- _tool:_ Editing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+- _tool:_ Editing the tests (notes.test.js)
+- _change:_ Changing tests/notes.test.js
+I found a likely cause and fixed it, but I haven't run it.
+
+**What was wrong:** The reader only recognised a comment's **Section** line when it came straight after the id line. In hiddenTreasures, many comments have other lines first, such as **Kind**, **Why held** and **Notes**. For those, the reader stopped looking for fields too early and never found the section. They landed in the loose box instead of under their section. It now reads the whole field block, up to the first blank line.
+
+**What to expect:** The idea and thinker comments with a section, for example under 8.2, 1.6, 2.2 and 3.3, should now sit under those sections in ☰. Some of your comments genuinely have no **Section** line, such as the Chapter 4 restructure and the "Agents: add a thinker review step" ones. Those will still show in the "not tied to a section" box. If WritingBuddy places those under a section, tell me which section one belongs under and what tells you so.
+
+**Not checked:** I couldn't run the test, which now includes a comment with **Kind** before **Section**, or open the app. Please check ☰ on hiddenTreasures and tell me what's still misplaced.
+
+Summary: Comments with extra fields before their section, like ideas and thinker notes, now appear under the right section in the contents instead of the loose box.
+Title: Find comment sections even after Kind and Why held lines
+
+- _change:_ Checking the change (the app's check)…

@@ -26,6 +26,15 @@ Intro text.
 Restructure it.
 Second line.
 
+### Gods and Machines
+<!-- id:c-47b4e149 -->
+- **Kind:** idea
+- **Why held:** needs the argument.
+- **Section:** 8.2-frameworks-for-understanding-the-world
+- **Added:** 2026-11-27
+
+An idea body.
+
 ## Later
 
 ### Someday
@@ -38,18 +47,22 @@ let file = addComment(app, { text: "Cut this.\nIt drags.", section: "chapter-1",
 file = addComment(file, { text: "Mark for Arthur", todo: true, id: "c-87654321" });
 const list = parseComments(file);
 
-assert.deepStrictEqual(list.map((c) => c.group), ["Open", "Open", "Open", "Later"]);
+assert.deepStrictEqual(list.map((c) => c.group), ["Open", "Open", "Open", "Open", "Later"]);
 assert.strictEqual(list[0].section, "1.6-participatory-authorship");
 assert.strictEqual(list[0].stage, "todo");
 assert.strictEqual(list[0].text, "Restructure it.\nSecond line.");
-assert.strictEqual(list[1].title, "Cut this.");
-assert.strictEqual(list[1].id, "c-12345678");
-assert.strictEqual(list[1].stage, "");
-assert.strictEqual(list[1].section, "chapter-1");
-assert.strictEqual(list[1].passage, "It was a dark night.");
-assert.strictEqual(list[1].text, "Cut this.\nIt drags.");
-assert.strictEqual(list[2].stage, "todo");
-assert.strictEqual(list[3].title, "Someday");
+// other fields (Kind, Why held) may come before Section; the section must still be found
+assert.strictEqual(list[1].section, "8.2-frameworks-for-understanding-the-world");
+assert.strictEqual(list[1].added, "2026-11-27");
+assert.ok(list[1].text.endsWith("An idea body."));
+assert.strictEqual(list[2].title, "Cut this.");
+assert.strictEqual(list[2].id, "c-12345678");
+assert.strictEqual(list[2].stage, "");
+assert.strictEqual(list[2].section, "chapter-1");
+assert.strictEqual(list[2].passage, "It was a dark night.");
+assert.strictEqual(list[2].text, "Cut this.\nIt drags.");
+assert.strictEqual(list[3].stage, "todo");
+assert.strictEqual(list[4].title, "Someday");
 assert.ok(file.indexOf("Mark for Arthur") < file.indexOf("## Later"));
 
 assert.ok(parseComments(addComment("# Comments\n", { text: "First" }))[0].group === "Open");
