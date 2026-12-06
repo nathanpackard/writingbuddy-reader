@@ -312,6 +312,61 @@ async function testKokoro(button, out) {
 }
 testKokoro.n = 0;
 
+// The same two sentences made the usual way and on the graphics chip (WebGPU), timed, to hear and
+// compare. Each way gets a fresh engine, so only one model is in memory at a time. The first
+// sentence only warms the engine up; the second is the one timed.
+async function compareGpu(button, out) {
+  if (!(await navigator.gpu?.requestAdapter().catch(() => null))) {
+    out.textContent = "This browser offers no graphics chip (WebGPU) to compare with.";
+    return;
+  }
+  if (!confirm("Compare with the graphics chip? The first time, this downloads a bigger model (about 330 MB): use Wi-Fi. It may take several minutes; keep this page open. If the page crashes, the phone ran out of memory.")) return;
+  button.disabled = true;
+  setPlaying(false);
+  const voice = usingKokoro() ? $("voice").value.slice(2) : "af_heart";
+  const lines = [];
+  const show = (extra) => (out.textContent = [...lines, extra].filter(Boolean).join("\n\n"));
+  for (const [name, gpu] of [["The usual way (processor)", false], ["Graphics chip (WebGPU)", true]]) {
+    kokoro.stop("Restarting for the comparison");
+    kokoro.wanted = [];
+    kokoro.stage = "";
+    const began = Date.now();
+    const timer = setInterval(() => show(`${name}: ${kokoro.stage || "starting"} (${Math.round((Date.now() - began) / 1000)} s)`), 500);
+    try {
+      await kokoro.call("load", { gpu });
+      const ready = (Date.now() - began) / 1000;
+      // A graphics chip that can't run the model may just never answer.
+      const say = (text) => {
+        let timer;
+        const gaveUp = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("no answer after 3 minutes, so this phone can't use it this way")), 180000)));
+        return Promise.race([kokoro.call("say", { voice, gpu, text }), gaveUp]).finally(() => clearTimeout(timer));
+      };
+      await say("Warming up the voice.");
+      const t = Date.now();
+      const { blob } = await say("The quiet river carried every question toward the open sea, and nobody hurried to answer.");
+      const made = (Date.now() - t) / 1000;
+      const url = URL.createObjectURL(blob), audio = new Audio(url);
+      await new Promise((resolve, reject) => { audio.onloadedmetadata = resolve; audio.onerror = () => reject(new Error("the audio couldn't be opened")); });
+      lines.push(`${name}: ${audio.duration.toFixed(1)} s of speech made in ${made.toFixed(1)} s (${(made / audio.duration).toFixed(2)} s per second of speech; under 1 keeps up). Engine ready in ${ready.toFixed(0)} s.`);
+      button.parentNode.insertBefore(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: "▶ Hear: " + name, onclick: () => new Audio(url).play() }), out);
+    } catch (e) {
+      lines.push(`${name} failed while ${kokoro.stage || "starting"}: ${e.message}`);
+    }
+    clearInterval(timer);
+    show();
+  }
+  kokoro.stop("Comparison finished");  // reading goes back to the usual way
+  button.disabled = false;
+}
+
+// The comparison's bigger model, without removing the voices.
+async function removeGpuModel(out) {
+  const cache = await caches.open("transformers-cache");
+  const big = (await cache.keys()).filter((r) => r.url.endsWith("/onnx/model.onnx"));
+  await Promise.all(big.map((r) => cache.delete(r)));
+  out.textContent = big.length ? "The comparison's model was removed." : "There's no comparison model on this device.";
+}
+
 function menu() {
   const body = Object.assign(document.createElement("div"), { className: "menu" });
   const item = (label, act) => body.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: label, onclick: (e) => act(e.target) }));
@@ -319,6 +374,8 @@ function menu() {
   const out = document.createElement("p");
   if (kokoro.downloaded) {
     item("Test the Kokoro voice", (button) => testKokoro(button, out));
+    item("Compare with the graphics chip (WebGPU)", (button) => compareGpu(button, out));
+    item("Remove the comparison's model (330 MB)", () => removeGpuModel(out));
     item("Remove the Kokoro voices", toggleKokoro);
   } else item("⬇ Download the Kokoro voices (about 100 MB)", toggleKokoro);
   item("Sign out (forget the token on this device)", () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); });

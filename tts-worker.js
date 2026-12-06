@@ -19,12 +19,13 @@ async function fetchVoices(ids) {
 }
 
 const jobs = {
-  async load({ voices }) {
+  // gpu: only for the comparison in the menu; the graphics chip needs the full model (~330 MB).
+  async load({ voices, gpu }) {
     if (!tts) postMessage({ type: "progress", text: "starting the voice engine" });
     const { KokoroTTS } = await import(LIBRARY);
     if (!tts) postMessage({ type: "progress", text: "loading the model" });
     tts ||= await KokoroTTS.from_pretrained(MODEL, {
-      dtype: "q8", device: "wasm",
+      ...(gpu ? { dtype: "fp32", device: "webgpu" } : { dtype: "q8", device: "wasm" }),
       progress_callback: (p) => {
         if (p.status === "progress" && p.file.endsWith(".onnx")) postMessage({ type: "progress", text: `loading the model ${Math.round(p.progress)}%` });
       },
@@ -32,8 +33,8 @@ const jobs = {
     if (voices) await fetchVoices(voices);
     return {};
   },
-  async say({ text, voice }) {
-    await jobs.load({});
+  async say({ text, voice, gpu }) {
+    await jobs.load({ gpu });
     postMessage({ type: "progress", text: "making speech" });
     return { blob: (await tts.generate(text, { voice })).toBlob() };
   },

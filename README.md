@@ -60,6 +60,8 @@ voice engine is loaded from jsDelivr and the model from Hugging Face, so startin
 a connection. It runs in a worker that can't read your GitHub token. On older phones it may pause
 between sentences, or run out of memory. **⋮ → Test the Kokoro voice** shows how fast yours is, or
 what failed; **⋮ → Remove the Kokoro voices** frees the space.
+**⋮ → Compare with the graphics chip** times the same speech on the phone's GPU (a one-off 330 MB
+download, removable from the same menu). It is only a comparison: reading still uses the processor.
 
 ## Keeping in step with the app
 
