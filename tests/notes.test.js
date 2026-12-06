@@ -8,8 +8,8 @@ const path = require("node:path");
 
 const box = { crypto: require("node:crypto").webcrypto };
 vm.createContext(box);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "notes.js"), "utf8") + "\nthis.addComment = addComment; this.parseComments = parseComments;", box);
-const { addComment, parseComments } = box;
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "notes.js"), "utf8") + "\nthis.addComment = addComment; this.parseComments = parseComments; this.editComment = editComment; this.moveComment = moveComment;", box);
+const { addComment, parseComments, editComment, moveComment } = box;
 
 const app = `# Comments
 
@@ -66,4 +66,29 @@ assert.strictEqual(list[4].title, "Someday");
 assert.ok(file.indexOf("Mark for Arthur") < file.indexOf("## Later"));
 
 assert.ok(parseComments(addComment("# Comments\n", { text: "First" }))[0].group === "Open");
+
+// The note is read apart from the field lines, and can be edited without touching them.
+assert.strictEqual(list[1].body, "An idea body.");
+const edited = parseComments(editComment(file, "c-47b4e149", { body: "New note.\nTwo lines." }));
+assert.strictEqual(edited[1].body, "New note.\nTwo lines.");
+assert.strictEqual(edited[1].section, "8.2-frameworks-for-understanding-the-world");
+assert.strictEqual(edited.length, 5);
+
+// Stage can be set and cleared.
+const marked = parseComments(editComment(file, "c-47b4e149", { stage: "todo" }));
+assert.strictEqual(marked[1].stage, "todo");
+assert.strictEqual(marked[1].body, "An idea body.");
+assert.strictEqual(parseComments(editComment(editComment(file, "c-47b4e149", { stage: "todo" }), "c-47b4e149", { stage: "" }))[1].stage, "");
+assert.strictEqual(parseComments(editComment(file, "t-b6a42ad7", { stage: "" }))[0].stage, "");
+
+// A comment can move between groups, and keeps its text.
+const later = parseComments(moveComment(file, "c-12345678", "Later"));
+assert.strictEqual(later.length, 5);
+assert.strictEqual(later.find((c) => c.id === "c-12345678").group, "Later");
+assert.strictEqual(later.find((c) => c.id === "c-12345678").text, "Cut this.\nIt drags.");
+const done = parseComments(moveComment(file, "t-b6a42ad7", "Done", { clearStage: true }));
+assert.strictEqual(done.find((c) => c.id === "t-b6a42ad7").group, "Done");
+assert.strictEqual(done.find((c) => c.id === "t-b6a42ad7").stage, "");
+assert.strictEqual(editComment(file, "c-nope", { body: "x" }), null);
+assert.strictEqual(moveComment(file, "c-nope", "Done"), null);
 console.log("notes tests passed");

@@ -1,9 +1,14 @@
 /* What the published reader adds to the app's style.css. */
 .book img { height: auto; }
 .book .has-comment { text-decoration: underline dotted var(--accent); text-underline-offset: 4px; }
-#comments .hit, #toc a.cmt { font-size: .8rem; }
+#comments .hit { font-size: .8rem; }
 #toc .bm-inline { padding-left: 1.6rem; font-size: .8rem; }
-#toc a.cmt { display: block; padding-left: 2.2rem; color: var(--muted); }
+.cmt-badge { margin-left: auto; flex-shrink: 0; border: 0; border-radius: 10px; padding: 0 7px; background: var(--hl-block); color: var(--ink); font-size: .75rem; line-height: 1.6; cursor: pointer; }
+.cmt-badge:hover { background: var(--hl); }
+.cmt-card { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cmt-card h4 { margin: 0 0 4px; }
+.cmt-text { max-height: 30vh; overflow: auto; white-space: pre-wrap; font-size: .85rem; margin: 4px 0 8px; }
+.cmt-card .row { gap: 8px; flex-wrap: wrap; }
 #backToReading { position: fixed; bottom: 150px; z-index: 6; }
 @media (min-width: 901px) { #backToReading { bottom: 100px; } }
 .play { width: 62px; height: 62px; flex-shrink: 0; }

@@ -15,14 +15,65 @@ function addComment(file, { text, section, passage, todo = false, id = newId() }
     ...(todo ? ["- **Stage:** todo"] : []), `- **Added:** ${today()}`,
     ...(section ? [`- **Section:** ${section}`] : []), ...(passage ? [`- **Passage:** “${passage.replace(/\s+/g, " ")}”`] : []),
     "", text.trim(), ""];
-  const lines = file.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
-  let open = lines.findIndex((l) => /^## open\s*$/i.test(l));
-  if (open < 0) open = lines.push("", "## Open") - 1;
-  let end = lines.findIndex((l, i) => i > open && l.startsWith("## "));
+  const lines = toLines(file);
+  insertInto(lines, "Open", block.slice(0, -1));
+  return fromLines(lines);
+}
+
+const toLines = (file) => file.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
+const fromLines = (lines) => lines.join("\n").replace(/\n+$/, "") + "\n";
+
+// Put a block at the end of a "## group" section (made if missing), after its last comment.
+function insertInto(lines, group, block) {
+  let start = lines.findIndex((l) => l.trimEnd().toLowerCase() === "## " + group.toLowerCase());
+  if (start < 0) start = lines.push("", "## " + group) - 1;
+  let end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
   if (end < 0) end = lines.length;
-  while (end > open + 1 && !lines[end - 1].trim()) end--;  // after the last comment, before the blank lines
-  lines.splice(end, 0, "", ...block.slice(0, -1));
-  return lines.join("\n").replace(/\n+$/, "") + "\n";
+  while (end > start + 1 && !lines[end - 1].trim()) end--;
+  lines.splice(end, 0, "", ...block);
+}
+
+// Where a comment sits: its "###" line, id line, and the end of its lines (without trailing blanks).
+function blockOf(lines, id) {
+  const at = lines.findIndex((l) => l.trim() === `<!-- id:${id} -->`);
+  if (at < 1 || !lines[at - 1].startsWith("### ")) return null;
+  let end = lines.findIndex((l, i) => i > at && /^#{1,3} /.test(l));
+  if (end < 0) end = lines.length;
+  while (end > at + 1 && !lines[end - 1].trim()) end--;
+  return { head: at - 1, id: at, end };
+}
+
+// Change a comment's note (body) and/or its Stage ("todo", or "" for none). Null if it isn't there.
+function editComment(file, id, { body, stage }) {
+  const lines = toLines(file);
+  let b = blockOf(lines, id);
+  if (!b) return null;
+  if (body !== undefined) {
+    let blank = lines.findIndex((l, i) => i > b.id && i < b.end && !l.trim());
+    if (blank < 0) blank = b.end;
+    lines.splice(blank, b.end - blank, "", ...body.trim().split("\n"));
+    b = blockOf(lines, id);
+  }
+  if (stage !== undefined) {
+    let blank = lines.findIndex((l, i) => i > b.id && i < b.end && !l.trim());
+    if (blank < 0) blank = b.end;
+    for (let i = blank - 1; i > b.id; i--) if (/^- \*\*Stage:\*\*/.test(lines[i])) lines.splice(i, 1);
+    if (stage) lines.splice(b.id + 1, 0, `- **Stage:** ${stage}`);
+  }
+  return fromLines(lines);
+}
+
+// Move a comment to another group (Open, Later, Done, Let go), at its end. Null if it isn't there.
+function moveComment(file, id, group, { clearStage = false } = {}) {
+  const lines = toLines(file);
+  const b = blockOf(lines, id);
+  if (!b) return null;
+  let block = lines.slice(b.head, b.end);
+  lines.splice(b.head, b.end - b.head);
+  if (!lines[b.head]?.trim() && !lines[b.head - 1]?.trim()) lines.splice(b.head, 1);  // one blank, not two
+  if (clearStage) block = block.filter((l, i) => !(i > 0 && /^- \*\*Stage:\*\*/.test(l)));
+  insertInto(lines, group, block);
+  return fromLines(lines);
 }
 
 // The comments in a file: { title, id, group, stage, added, section, passage, text }.
@@ -32,7 +83,7 @@ function parseComments(file) {
   for (const line of file.replace(/\r\n?/g, "\n").split("\n")) {
     const g = /^## (.*)$/.exec(line), head = /^### (.*)$/.exec(line);
     if (g) { group = g[1].trim(); cur = null; continue; }
-    if (head) { out.push(cur = { title: head[1].trim(), id: "", group, stage: "", added: "", section: "", passage: "", text: "" }); fields = true; continue; }
+    if (head) { out.push(cur = { title: head[1].trim(), id: "", group, stage: "", added: "", section: "", passage: "", text: "", body: "" }); fields = true; continue; }
     if (!cur) continue;
     const id = /^<!-- id:(\S+) -->$/.exec(line);
     const field = fields && /^- \*\*(Stage|Added|Section|Passage):\*\* (.*)$/.exec(line);
@@ -42,9 +93,10 @@ function parseComments(file) {
       // The field lines run from the id to the first blank line; other fields (Kind, Why held…) are kept as text.
       if (!line.trim()) fields = false;
       cur.text += line + "\n";
+      if (!fields) cur.body += line + "\n";  // the note itself, after the field lines
     }
   }
-  return out.map((c) => ({ ...c, text: c.text.trim() }));
+  return out.map((c) => ({ ...c, text: c.text.trim(), body: c.body.trim() }));
 }
 
 // Delete a block's lines, and a blank line with them. Null if they no longer read as they did.

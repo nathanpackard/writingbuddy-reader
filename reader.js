@@ -638,32 +638,74 @@ async function renderComments() {
   document.querySelectorAll(".has-comment").forEach((e) => e.classList.remove("has-comment"));
   const all = source.files.has(path) ? parseComments(await source.text(path)) : [];
   const list = all.filter((c) => /^(open|later)$/i.test(c.group));  // not the done or let-go ones
-  const lastIn = new Map();  // the last comment placed under each section's contents line
+  const bySection = new Map();  // contents line -> its comments
   const loose = [];  // comments with no place in the book
   for (const c of list) {
-    const at = commentItem(c);
-    const a = Object.assign(document.createElement("a"), { className: "hit cmt", href: "#", textContent: `💬 ${c.title}${/^later$/i.test(c.group) ? " (later)" : ""}`.slice(0, 120) });
-    a.title = c.text.slice(0, 300);
-    a.onclick = (e) => {
-      e.preventDefault();
-      if (at === undefined) {  // no place to jump to: show the comment itself
-        const note = c.section ? `Its section (${c.section}) isn't in the book now.\n\n` : "Not tied to a section.\n\n";
-        return ask(c.title, Object.assign(document.createElement("pre"), { textContent: note + c.text }), null);
-      }
-      go(at, "center");
-      $("tocSide").classList.remove("open");
-    };
-    const link = at === undefined ? null : sections[items[at].sec]?.link;
-    if (at !== undefined) items[at].el.classList.add("has-comment");
-    if (link) {  // inline: right under its section in the contents
-      let slot = lastIn.get(link) || link;
-      while (!lastIn.has(link) && slot.nextElementSibling?.classList.contains("bm-inline")) slot = slot.nextElementSibling;  // after its section's bookmarks
-      slot.after(a);
-      lastIn.set(link, a);
-    } else loose.push(a);
+    c.at = commentItem(c);
+    if (c.at !== undefined) items[c.at].el.classList.add("has-comment");
+    const link = c.at === undefined ? null : sections[items[c.at].sec]?.link;
+    if (link) bySection.set(link, [...(bySection.get(link) || []), c]);
+    else loose.push(c);
   }
-  box.replaceChildren(...loose);
+  // A 💬 with a count beside the section's line in the contents; tap it to read, edit or move them.
+  for (const [link, cs] of bySection) {
+    const btn = Object.assign(document.createElement("button"), { type: "button", className: "cmt-badge", textContent: `💬 ${cs.length}`, title: `${cs.length} comment${cs.length > 1 ? "s" : ""} in this section` });
+    btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); viewComments(link.textContent.replace(/💬 \d+$/, ""), cs); };
+    link.append(btn);
+  }
+  box.replaceChildren(...loose.map((c) => {
+    const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: `💬 ${c.title}`.slice(0, 120) });
+    a.onclick = (e) => { e.preventDefault(); viewComments("Comment", [c]); };
+    return a;
+  }));
   $("commentsBox").hidden = !loose.length;
+}
+
+// What a comment can be: where it sits in the file, and whether Arthur may work on it.
+const COMMENT_STATES = [["open", "Open", "Open"], ["todo", "Open, to do (Arthur works on it)", "Open"], ["later", "Later", "Later"], ["done", "Done", "Done"], ["letgo", "Let go", "Let go"]];
+const stateOf = (c) => /^later$/i.test(c.group) ? "later" : c.stage === "todo" ? "todo" : "open";
+
+function changeState(c, state) {
+  const [, , group] = COMMENT_STATES.find((s) => s[0] === state);
+  return source.commit(source.config.paths.comments, `Comment marked ${state === "todo" ? "to do" : group.toLowerCase()} (web reader)`, (old) => {
+    const moved = group.toLowerCase() === c.group.toLowerCase() ? old : moveComment(old, c.id, group, { clearStage: state !== "open" && state !== "todo" });
+    return moved && (group === "Open" ? editComment(moved, c.id, { stage: state === "todo" ? "todo" : "" }) : moved);
+  });
+}
+
+function editCommentText(c) {
+  ask("Edit comment", `“${c.title}”`, async (text) => {
+    if (!text.trim()) throw new Error("The comment is empty.");
+    await source.commit(source.config.paths.comments, "Edited a comment (web reader)", (old) => editComment(old, c.id, { body: text }));
+  }, c.body);
+}
+
+// Read comments, with what each can do: jump to it, edit it, change its state.
+function viewComments(title, list) {
+  const body = document.createElement("div");
+  const can = source.canWrite;
+  for (const c of list) {
+    const card = Object.assign(document.createElement("div"), { className: "cmt-card" });
+    const note = c.at === undefined ? (c.section ? `Its section (${c.section}) isn't in the book now.` : "Not tied to a section.") : "";
+    card.append(Object.assign(document.createElement("h4"), { textContent: c.title }),
+      Object.assign(document.createElement("pre"), { className: "cmt-text", textContent: [note, c.text].filter(Boolean).join("\n\n") }));
+    const row = Object.assign(document.createElement("div"), { className: "row" });
+    if (c.at !== undefined) row.append(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: "Go to it",
+      onclick: () => { $("dialog").close(); go(c.at, "center"); $("tocSide").classList.remove("open"); } }));
+    if (can && c.id) {
+      row.append(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: "Edit",
+        onclick: () => { $("dialog").close(); editCommentText(c); } }));
+      const state = document.createElement("select");
+      state.setAttribute("aria-label", "State");
+      state.append(...COMMENT_STATES.map(([v, label]) => new Option(label, v)));
+      state.value = stateOf(c);
+      state.onchange = () => saveAndClose(() => changeState(c, state.value));
+      row.append(state);
+    }
+    card.append(row);
+    body.append(card);
+  }
+  ask(title, body, null);
 }
 
 async function open(repo, secret) {
