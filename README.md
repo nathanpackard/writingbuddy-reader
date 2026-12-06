@@ -37,7 +37,7 @@ pause between sentences.
 - Comment on a passage (💬): it is added under **Open** in the book's comments file
   (`docs/comments.md`, or `paths.comments` in `.writingbuddy/context.json`), in the form
   WritingBuddy uses, so it shows in WritingBuddy's Comments panel. Tick "Mark it to do" to mark it for
-  someone (or an AI) to work on. Commented places are underlined with dots. In ☰, a section with Open or Later comments shows a
+  someone (or an AI) to work on. Commented places are underlined with dots, with the same 💬 off to the right of the text. In ☰, a section with Open or Later comments shows a
   💬 and a count beside it: tap it to read them, jump to one, edit its note, or change its state
   (Open, Open and to do, Later, Done, Let go; Done and Let go ones then drop out of the list)
 
