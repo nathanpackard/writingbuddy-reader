@@ -741,3 +741,4 @@ Summary: One 🔖 button now handles bookmarks. It either adds or removes a book
 Title: Merge bookmark add and list into one 🔖 button
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Merge bookmark add and list into one 🔖 button”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
