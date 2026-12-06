@@ -190,7 +190,9 @@ function background() {
 // The lock screen's and headphones' buttons.
 function mediaKeys() {
   const back = () => go(idx - 1, "nearest"), forward = () => go(idx + 1, "nearest");
-  const actions = { play: () => setPlaying(true), pause: () => setPlaying(false), previoustrack: back, nexttrack: forward, seekbackward: back, seekforward: forward };
+  // The lock screen draws its own icons: "seek" gets the double arrows like our sentence buttons, while
+  // "previous/next track" gets the arrow-with-a-line (our section buttons). So only the seek ones are used.
+  const actions = { play: () => setPlaying(true), pause: () => setPlaying(false), previoustrack: null, nexttrack: null, seekbackward: back, seekforward: forward };
   for (const [name, fn] of Object.entries(actions)) try { navigator.mediaSession?.setActionHandler(name, fn); } catch {}
   keepAlive.onpause = () => { if (playing && usingNeural() && keepAlive.paused) setPlaying(false); };  // paused from outside
 }
