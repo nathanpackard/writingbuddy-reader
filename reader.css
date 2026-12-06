@@ -1,7 +1,8 @@
 /* What the published reader adds to the app's style.css. */
 .book img { height: auto; }
 .book .has-comment { text-decoration: underline dotted var(--accent); text-underline-offset: 4px; }
-#comments .hit { font-size: .85rem; }
+#comments .hit, #toc a.cmt { font-size: .8rem; }
+#toc a.cmt { display: block; padding-left: 2.2rem; color: var(--muted); }
 #backToReading { position: fixed; bottom: 150px; z-index: 6; }
 @media (min-width: 901px) { #backToReading { bottom: 100px; } }
 .play { width: 62px; height: 62px; flex-shrink: 0; }

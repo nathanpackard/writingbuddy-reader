@@ -331,3 +331,37 @@ Summary: Comments you add from the reader now go into the book's comments file i
 Title: Comments use WritingBuddy's real format and list in contents
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Comments use WritingBuddy's real format and list in contents”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:10
+
+**Creator:**
+
+> the comments should show inline with the TOC items associated
+
+**Coding assistant:**
+
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+**What changed**
+- Each comment now appears in ☰ directly under the contents line of its section, with a 💬 and the comment's title. It's indented, smaller and greyed so it reads as part of that section. Tapping it jumps to the sentence, or to the section if only the section is known.
+- Comments that don't name a section go in a small box above the contents, headed "Comments not tied to a section". The box hides itself when there are none. I removed the separate comments list, since the comments now live in the contents.
+- Several of your existing comments have no section. Those will show in that box until they're given one.
+
+**Try it:** Open hiddenTreasures and open ☰. Look under a section like 1.6 or 2.2 for the indented 💬 lines.
+
+**Not checked**
+- I haven't opened this in a browser. I'm not sure how the indented lines look next to the contents' own styling, so tell me if they're cramped or hard to read.
+- I haven't run the earlier comment test (`node tests/notes.test.js`).
+
+Summary: Comments now show inside the contents, right under the section they belong to, so you can see where the notes are as you browse. Comments with no section are listed separately.
+Title: Show comments inline under their contents sections
+
+- _change:_ Checking the change (the app's check)…

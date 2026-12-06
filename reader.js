@@ -630,21 +630,27 @@ async function renderComments() {
   document.querySelectorAll(".has-comment").forEach((e) => e.classList.remove("has-comment"));
   const all = source.files.has(path) ? parseComments(await source.text(path)) : [];
   const list = all.filter((c) => /^(open|later)$/i.test(c.group));  // not the done or let-go ones
-  box.replaceChildren(...list.map((c) => {
+  const lastIn = new Map();  // the last comment placed under each section's contents line
+  const loose = [];  // comments with no place in the book
+  for (const c of list) {
     const at = commentItem(c);
-    if (at !== undefined) items[at].el.classList.add("has-comment");
-    const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: `💬 ${c.title}${/^later$/i.test(c.group) ? " (later)" : ""}`.slice(0, 120) });
+    const a = Object.assign(document.createElement("a"), { className: "hit cmt", href: "#", textContent: `💬 ${c.title}${/^later$/i.test(c.group) ? " (later)" : ""}`.slice(0, 120) });
     a.title = c.text.slice(0, 300);
     a.onclick = (e) => {
       e.preventDefault();
-      if (at === undefined) return status(c.section ? "That place is no longer in the book." : "This comment isn't tied to a place in the book.", true);
+      if (at === undefined) return status("This comment isn't tied to a place in the book.", true);
       go(at, "center");
       $("tocSide").classList.remove("open");
     };
-    return a;
-  }));
-  if (!list.length) box.textContent = "None yet. Tap a sentence, then 💬 at the top.";
-  $("commentsTitle").textContent = "Comments" + (list.length ? ` (${list.length})` : "");
+    const link = at === undefined ? null : sections[items[at].sec]?.link;
+    if (at !== undefined) items[at].el.classList.add("has-comment");
+    if (link) {  // inline: right under its section in the contents
+      (lastIn.get(link) || link).after(a);
+      lastIn.set(link, a);
+    } else loose.push(a);
+  }
+  box.replaceChildren(...loose);
+  $("commentsBox").hidden = !loose.length;
 }
 
 async function open(repo, secret) {
