@@ -552,3 +552,34 @@ Summary: The comment state menu and the add-comment checkbox no longer mention A
 Title: Drop the Arthur mention from comment to-do labels
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Drop the Arthur mention from comment to-do labels”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:18
+
+**Creator:**
+
+> can we use the similar icon off to the right in the text as well, with the same behavior?
+
+**Coding assistant:**
+
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's look (reader.css)
+- _change:_ Changing reader.css
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+**What changed:** A paragraph or heading with comments now shows the same 💬 and count, floated to the right of the text. It behaves like the one in the contents. Tapping it opens those comments, where you can jump to one, edit its note, or change its state. Several comments in one paragraph share one icon. The dotted underline on the commented sentence stays.
+
+**Try it:** Open hiddenTreasures and scroll to a section with comments. For section-level comments the icon is on the section's heading. For comments tied to a sentence it's on that sentence's paragraph.
+
+**Not checked**
+- I haven't opened the app. I can't tell how the icon sits next to long headings or inside tables and lists, so tell me if it looks off.
+- Reading aloud shouldn't be affected, since it reads from the book's text and not from the page, but I haven't tried it.
+- The project has no way to test page layout, so there is no new test for this. The earlier comment test is still unrun.
+
+Summary: Commented passages in the text now carry the same 💬 count off to the right, with the same view, edit and state controls as the contents.
+Title: Add the comment icon beside commented text in the reader
+
+- _change:_ Checking the change (the app's check)…

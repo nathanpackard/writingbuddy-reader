@@ -639,10 +639,15 @@ async function renderComments() {
   const all = source.files.has(path) ? parseComments(await source.text(path)) : [];
   const list = all.filter((c) => /^(open|later)$/i.test(c.group));  // not the done or let-go ones
   const bySection = new Map();  // contents line -> its comments
+  const byBlock = new Map();  // paragraph (or heading) in the text -> its comments
   const loose = [];  // comments with no place in the book
   for (const c of list) {
     c.at = commentItem(c);
-    if (c.at !== undefined) items[c.at].el.classList.add("has-comment");
+    if (c.at !== undefined) {
+      items[c.at].el.classList.add("has-comment");
+      const blk = items[c.at].blk;
+      byBlock.set(blk, [...(byBlock.get(blk) || []), c]);
+    }
     const link = c.at === undefined ? null : sections[items[c.at].sec]?.link;
     if (link) bySection.set(link, [...(bySection.get(link) || []), c]);
     else loose.push(c);
@@ -652,6 +657,13 @@ async function renderComments() {
     const btn = Object.assign(document.createElement("button"), { type: "button", className: "cmt-badge", textContent: `💬 ${cs.length}`, title: `${cs.length} comment${cs.length > 1 ? "s" : ""} in this section` });
     btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); viewComments(link.textContent.replace(/💬 \d+$/, ""), cs); };
     link.append(btn);
+  }
+  // The same 💬, off to the right of the text itself.
+  for (const [blk, cs] of byBlock) {
+    const host = blk.tagName === "TR" ? blk.cells[blk.cells.length - 1] : blk;
+    const btn = Object.assign(document.createElement("button"), { type: "button", className: "cmt-badge cmt-inline", textContent: `💬 ${cs.length}`, title: `${cs.length} comment${cs.length > 1 ? "s" : ""} here` });
+    btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); viewComments("Comments here", cs); };
+    host?.append(btn);
   }
   box.replaceChildren(...loose.map((c) => {
     const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: `💬 ${c.title}`.slice(0, 120) });
