@@ -63,3 +63,4 @@ Summary: The lock screen now offers skip back and skip forward sentence buttons 
 Title: Add lock-screen skip buttons and a Back to reading button
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Add lock-screen skip buttons and a Back to reading button”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
