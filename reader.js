@@ -472,7 +472,10 @@ async function load() {
 }
 
 function renderBookmarks() {
-  $("bmCount").textContent = bookmarks.length || "";
+  // The count on the 🔖 button. Made here if the page still has an older index.html without it.
+  let count = $("bmCount");
+  if (!count) $("bookmarkBtn").append(count = Object.assign(document.createElement("span"), { id: "bmCount", className: "badge" }));
+  count.textContent = bookmarks.length || "";
   document.querySelectorAll(".bm").forEach((e) => e.classList.remove("bm"));
   for (const b of bookmarks) items[restore(b)]?.el.classList.add("bm");
   showBookmarked();
