@@ -583,3 +583,56 @@ Summary: Commented passages in the text now carry the same 💬 count off to the
 Title: Add the comment icon beside commented text in the reader
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Add the comment icon beside commented text in the reader”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:20
+
+**Creator:**
+
+> what is difference between open and open todo?
+
+**Coding assistant:**
+
+**Open** is a note that sits in the comments list. **Open, to do** is the same note, marked as something to act on.
+
+In the file, "to do" is a `Stage: todo` line on the comment. "Open" has no Stage line. Nothing in the reader treats them differently. The mark is for whoever works on it, whether that's you, someone else, or an AI.
+
+I don't know exactly what WritingBuddy does with the mark. WritingBuddy's own comments file says it can work through the ones marked **to do** on its own, within limits you set. If that still holds, the mark is what lets that happen, and plain **Open** notes are left alone. I took that from the file's intro, not from WritingBuddy's code, so treat it as likely rather than confirmed.
+
+If the two states don't mean anything to you, I can drop "Open, to do" and keep Open, Later, Done and Let go. I haven't changed anything.
+
+
+## 2026-12-06 01:20
+
+**Creator:**
+
+> yes
+
+**Coding assistant:**
+
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Reading the page's script (reader.js)
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Running a command
+**What changed:** I removed "Open, to do" from the state menu and the "Mark it to do" checkbox from the add-comment box. The states are now Open, Later, Done and Let go. A new comment is simply a note under Open, with no to-do mark. I updated the README to match.
+
+**Try it:** Tap 💬 on a comment and open its state menu. It should list the four states. Then add a new comment and check the box has no to-do checkbox.
+
+**Not checked**
+- I haven't opened the app.
+- Existing comments that already carry a to-do mark keep it. The reader no longer shows or changes it.
+- Moving a comment between groups now leaves that mark as it is. Before, moving to Later, Done or Let go cleared it.
+- The tests for setting and clearing the mark still pass in principle, since I left that code in the file. I couldn't run them, and nothing in the reader uses it now.
+
+Summary: Comments now have four states (Open, Later, Done, Let go), and the to-do mark is gone from adding and changing comments.
+Title: Remove the to-do state from comments
+
+- _change:_ Checking the change (the app's check)…

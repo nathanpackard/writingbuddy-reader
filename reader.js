@@ -604,15 +604,10 @@ function comment() {
   const it = items[idx];
   if (!it || !source.canWrite) return;
   const s = sections[it.sec];
-  const todo = Object.assign(document.createElement("input"), { type: "checkbox" });
-  const label = document.createElement("label");
-  label.append(todo, " Mark it to do");
-  const body = document.createElement("div");
-  body.append(Object.assign(document.createElement("p"), { textContent: `“${it.t}”` }), label);
-  ask("Comment on this passage", body, async (text) => {
+  ask("Comment on this passage", `“${it.t}”`, async (text) => {
     if (!text.trim()) throw new Error("The comment is empty.");
     await source.commit(source.config.paths.comments, `Comment on § ${s?.title || it.file}`,
-      (old) => addComment(old, { text, section: s?.el.id, passage: it.t, todo: todo.checked }), "# Comments\n");
+      (old) => addComment(old, { text, section: s?.el.id, passage: it.t }), "# Comments\n");
   });
   $("dialogText").placeholder = "Your comment";
   $("dialogText").focus();
@@ -673,16 +668,13 @@ async function renderComments() {
   $("commentsBox").hidden = !loose.length;
 }
 
-// What a comment can be: where it sits in the file, and whether it is marked to do.
-const COMMENT_STATES = [["open", "Open", "Open"], ["todo", "Open, to do", "Open"], ["later", "Later", "Later"], ["done", "Done", "Done"], ["letgo", "Let go", "Let go"]];
-const stateOf = (c) => /^later$/i.test(c.group) ? "later" : c.stage === "todo" ? "todo" : "open";
+// What a comment can be: the group it sits in, in the comments file.
+const COMMENT_STATES = [["open", "Open", "Open"], ["later", "Later", "Later"], ["done", "Done", "Done"], ["letgo", "Let go", "Let go"]];
+const stateOf = (c) => /^later$/i.test(c.group) ? "later" : "open";
 
 function changeState(c, state) {
   const [, , group] = COMMENT_STATES.find((s) => s[0] === state);
-  return source.commit(source.config.paths.comments, `Comment marked ${state === "todo" ? "to do" : group.toLowerCase()} (web reader)`, (old) => {
-    const moved = group.toLowerCase() === c.group.toLowerCase() ? old : moveComment(old, c.id, group, { clearStage: state !== "open" && state !== "todo" });
-    return moved && (group === "Open" ? editComment(moved, c.id, { stage: state === "todo" ? "todo" : "" }) : moved);
-  });
+  return source.commit(source.config.paths.comments, `Comment marked ${group.toLowerCase()} (web reader)`, (old) => moveComment(old, c.id, group));
 }
 
 function editCommentText(c) {
