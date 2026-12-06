@@ -595,35 +595,49 @@ function editPassage() {
 function comment() {
   const it = items[idx];
   if (!it || !source.canWrite) return;
-  const s = sections[it.sec], section = s?.title, anchor = s?.el.id;
-  ask("Comment on this passage", `“${it.t}”`, async (text) => {
+  const s = sections[it.sec];
+  const todo = Object.assign(document.createElement("input"), { type: "checkbox" });
+  const label = document.createElement("label");
+  label.append(todo, " Mark it to do, for Arthur to work on");
+  const body = document.createElement("div");
+  body.append(Object.assign(document.createElement("p"), { textContent: `“${it.t}”` }), label);
+  ask("Comment on this passage", body, async (text) => {
     if (!text.trim()) throw new Error("The comment is empty.");
-    await source.commit(source.config.paths.comments, `Comment on § ${section || it.file}`,
-      (old) => addComment(old, { text, section, anchor, passage: it.t }), "# Comments\n");
+    await source.commit(source.config.paths.comments, `Comment on § ${s?.title || it.file}`,
+      (old) => addComment(old, { text, section: s?.el.id, passage: it.t, todo: todo.checked }), "# Comments\n");
   });
   $("dialogText").placeholder = "Your comment";
   $("dialogText").focus();
 }
 
 // The book's comments: marked in the text, and listed under ☰ so each can be jumped to.
+// Where a comment points: its sentence if it names one, else its section (the app's comments name only
+// the section, sometimes by a shorter anchor, so a match on the section number is accepted).
 function commentItem(c) {
-  const here = items.map((it, i) => i).filter((i) => items[i].t === c.passage);
-  const inSection = here.find((i) => c.anchor && sections[items[i].sec]?.el.id === c.anchor);
-  return inSection ?? here[0] ?? anchors[c.anchor];
+  const here = c.passage ? items.map((it, i) => i).filter((i) => items[i].t === c.passage) : [];
+  const inSection = here.find((i) => c.section && sections[items[i].sec]?.el.id === c.section);
+  const exact = inSection ?? here[0];
+  if (exact !== undefined) return exact;
+  if (!c.section) return undefined;
+  if (anchors[c.section] !== undefined) return anchors[c.section];
+  const num = c.section.split("-")[0];
+  const key = /^\d/.test(num) && Object.keys(anchors).find((k) => k.startsWith(num + "-"));
+  return key ? anchors[key] : undefined;
 }
 
 async function renderComments() {
   const path = source.config.paths.comments, box = $("comments");
   document.querySelectorAll(".has-comment").forEach((e) => e.classList.remove("has-comment"));
-  const list = source.files.has(path) ? parseComments(await source.text(path)) : [];
+  const all = source.files.has(path) ? parseComments(await source.text(path)) : [];
+  const list = all.filter((c) => /^(open|later)$/i.test(c.group));  // not the done or let-go ones
   box.replaceChildren(...list.map((c) => {
     const at = commentItem(c);
     if (at !== undefined) items[at].el.classList.add("has-comment");
-    const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: `💬 ${c.text || c.title}`.slice(0, 120) });
-    if (c.section) a.title = "§" + c.section;
+    const a = Object.assign(document.createElement("a"), { className: "hit", href: "#", textContent: `💬 ${c.title}${/^later$/i.test(c.group) ? " (later)" : ""}`.slice(0, 120) });
+    a.title = c.text.slice(0, 300);
     a.onclick = (e) => {
       e.preventDefault();
-      if (at === undefined) return status("That passage is no longer in the book.", true);
+      if (at === undefined) return status(c.section ? "That place is no longer in the book." : "This comment isn't tied to a place in the book.", true);
       go(at, "center");
       $("tocSide").classList.remove("open");
     };

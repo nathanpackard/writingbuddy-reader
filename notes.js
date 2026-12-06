@@ -1,36 +1,47 @@
 "use strict";
-// Writing comments into the book's own files, and reading them back. A comment is a "###" block in the
-// comments file: a title, its fields, then the comment itself. This is a guess at WritingBuddy's comment
-// format; change it here (addComment and parseComments) if the app's differs.
+// Comments, in the form WritingBuddy keeps them (docs/comments.md): under "## Open" (or Later, Done),
+// each comment is a "###" heading with an id line, "- **Field:** value" lines (Stage, Added, Section
+// as the heading's anchor), then the note in the author's own words. The reader adds a "Passage" field,
+// so a comment can point at the exact sentence.
 
 const two = (n) => String(n).padStart(2, "0");
 const today = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+const newId = () => "c-" + [...crypto.getRandomValues(new Uint8Array(4))].map((b) => two(b.toString(16))).join("");
 
-function addComment(file, { text, section, anchor, passage }) {
-  const words = text.trim().replace(/\s+/g, " ").split(" ");
-  const block = [`### ${words.slice(0, 8).join(" ")}${words.length > 8 ? "…" : ""}`,
-    `- **Raised:** ${today()}`,
-    `- **Where:** ${section ? `§${section}` : "unknown section"}${anchor ? ` {#${anchor}}` : ""}`,
-    `- **Passage:** “${passage.replace(/\s+/g, " ")}”`, "", text.trim(), ""];
-  return file.replace(/\r\n?/g, "\n").replace(/\n+$/, "") + "\n\n" + block.join("\n");
+// Add a comment at the end of "## Open". todo: mark it for Arthur to work on.
+function addComment(file, { text, section, passage, todo = false, id = newId() }) {
+  const first = text.trim().split("\n")[0].trim();
+  const block = [`### ${first.length > 90 ? first.slice(0, 89) + "…" : first}`, `<!-- id:${id} -->`,
+    ...(todo ? ["- **Stage:** todo"] : []), `- **Added:** ${today()}`,
+    ...(section ? [`- **Section:** ${section}`] : []), ...(passage ? [`- **Passage:** “${passage.replace(/\s+/g, " ")}”`] : []),
+    "", text.trim(), ""];
+  const lines = file.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
+  let open = lines.findIndex((l) => /^## open\s*$/i.test(l));
+  if (open < 0) open = lines.push("", "## Open") - 1;
+  let end = lines.findIndex((l, i) => i > open && l.startsWith("## "));
+  if (end < 0) end = lines.length;
+  while (end > open + 1 && !lines[end - 1].trim()) end--;  // after the last comment, before the blank lines
+  lines.splice(end, 0, "", ...block.slice(0, -1));
+  return lines.join("\n").replace(/\n+$/, "") + "\n";
 }
 
-// The comments in a file: { title, raised, section, anchor, passage, text }.
+// The comments in a file: { title, id, group, stage, added, section, passage, text }.
 function parseComments(file) {
   const out = [];
-  let cur = null;
+  let group = "", cur = null, fields = true;
   for (const line of file.replace(/\r\n?/g, "\n").split("\n")) {
-    const head = /^### (.*)$/.exec(line);
-    if (head) { out.push(cur = { title: head[1], raised: "", section: "", anchor: "", passage: "", text: "" }); continue; }
+    const g = /^## (.*)$/.exec(line), head = /^### (.*)$/.exec(line);
+    if (g) { group = g[1].trim(); cur = null; continue; }
+    if (head) { out.push(cur = { title: head[1].trim(), id: "", group, stage: "", added: "", section: "", passage: "", text: "" }); fields = true; continue; }
     if (!cur) continue;
-    if (/^## /.test(line)) { cur = null; continue; }
-    const field = /^- \*\*(Raised|Where|Passage):\*\* (.*)$/.exec(line);
-    if (field?.[1] === "Raised") cur.raised = field[2];
-    else if (field?.[1] === "Where") {
-      const m = /^(?:§(.*?))?(?: ?\{#(.*)\})?$/.exec(field[2]);
-      cur.section = m?.[1] || ""; cur.anchor = m?.[2] || "";
-    } else if (field) cur.passage = field[2].replace(/^“|”$/g, "");
-    else cur.text += line + "\n";
+    const id = /^<!-- id:(\S+) -->$/.exec(line);
+    const field = fields && /^- \*\*(Stage|Added|Section|Passage):\*\* (.*)$/.exec(line);
+    if (id) cur.id = id[1];
+    else if (field) cur[field[1].toLowerCase()] = field[1] === "Passage" ? field[2].replace(/^“|”$/g, "") : field[2].trim();
+    else {
+      if (line.trim()) fields = false;
+      cur.text += line + "\n";
+    }
   }
   return out.map((c) => ({ ...c, text: c.text.trim() }));
 }
