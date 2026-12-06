@@ -636,3 +636,4 @@ Summary: Comments now have four states (Open, Later, Done, Let go), and the to-d
 Title: Remove the to-do state from comments
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Remove the to-do state from comments”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
