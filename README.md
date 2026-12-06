@@ -48,7 +48,7 @@ the way back). Run `git pull` in the book to see them in WritingBuddy.
 One 🔖 button at the top (a small count shows how many bookmarks there are) opens a list.
 
 - **Set:** tap a sentence, tap 🔖, then the first line, "Add a bookmark at…". The sentence is underlined and 🔖 is highlighted. (The B key adds one directly.)
-- **Jump:** tap 🔖, then the bookmark. The list closes.
+- **Jump:** tap 🔖, then the bookmark. The list closes and the page scrolls to it, but your reading place stays put until you tap the sentence. If you tapped it by mistake, use **Back to reading**.
 - **Remove:** tap ✕ beside it in the list, or on the sentence, tap 🔖 and the first line, "Remove the bookmark from…".
 
 Bookmarks and your place are kept on that device only; they don't sync.
