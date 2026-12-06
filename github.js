@@ -39,8 +39,7 @@ class GitHubBook {
     this.canWrite = !!info.permissions?.push;
     await this.refresh();
     const saved = this.files.has(".writingbuddy/context.json") ? JSON.parse(await this.text(".writingbuddy/context.json")) : {};
-    const paths = { manuscript: "manuscript", ideas: "docs/held-ideas.md", todos: "docs/todo_list.md", responses: "docs/reader-responses.md", ...saved.paths };
-    if (paths.items) paths.ideas = paths.todos = paths.items;
+    const paths = { manuscript: "manuscript", comments: "docs/comments.md", ...saved.paths };
     const documents = { philosophy: "docs/philosophy-notes.md", style: "docs/style-guide.md", ...saved.documents };
     this.config = { title: saved.title || this.repo.split("/")[1], paths, documents };
   }
