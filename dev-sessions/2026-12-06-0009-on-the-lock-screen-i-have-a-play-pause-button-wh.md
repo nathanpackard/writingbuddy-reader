@@ -86,3 +86,4 @@ Summary: The lock screen now shows the double-arrow skip buttons, which move one
 Title: Lock screen uses sentence skip buttons only
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Lock screen uses sentence skip buttons only”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
