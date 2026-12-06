@@ -708,3 +708,36 @@ Summary: Bookmarks now have their own 🔖▾ button in the top bar, with a coun
 Title: Add a bookmarks list button to the top bar
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Add a bookmarks list button to the top bar”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:35
+
+**Creator:**
+
+> have the add bookmark button be a sub-option for the dropdown. So the user when they click the one bookmark button will either add a bookmore or go to an existing one. Don't bother with the down arrow
+
+**Coding assistant:**
+
+- _tool:_ Editing the page's layout (index.html)
+- _change:_ Changing index.html
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Running a command
+**What changed:** There is now one 🔖 button in the top bar, with the count badge and no arrow. Tapping it opens the list. The first line is an action for the sentence you're on: "Add a bookmark at: “…”", or "Remove the bookmark from: …" if that sentence is already bookmarked. Under it are your bookmarks. Tap one to jump there, which closes the list, or tap ✕ to remove it. The B key still adds a bookmark directly. I removed the separate 🔖▾ button and updated the README.
+
+**Try it:** Tap a sentence, then 🔖. Choose "Add a bookmark at…". Tap 🔖 again and check the new bookmark is listed. Tap it to jump.
+
+**Not checked**
+- I haven't opened the app, so I haven't seen how the list looks on a phone.
+- The existing bookmarks test covers the list's contents but not this new first line, and I couldn't run either test.
+
+Summary: One 🔖 button now handles bookmarks. It either adds or removes a bookmark at the current sentence, or jumps to an existing one from the list.
+Title: Merge bookmark add and list into one 🔖 button
+
+- _change:_ Checking the change (the app's check)…
