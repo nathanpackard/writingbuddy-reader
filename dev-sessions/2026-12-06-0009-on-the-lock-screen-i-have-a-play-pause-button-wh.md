@@ -521,3 +521,34 @@ Summary: Each section in the contents now shows a 💬 count that opens its comm
 Title: Comment icon in contents; view, edit and change state
 
 - _change:_ Checking the change (the app's check)…
+- _change:_ Checked ✓ (check passed) and saved as a version: “Comment icon in contents; view, edit and change state”. The app is restarting with it. The full tests run next, in the background; Publish is ready once they pass (it shows beside Publish). Not what you wanted? Undo it, or go to any earlier version, in the History tab.
+
+## 2026-12-06 01:17
+
+**Creator:**
+
+> remove the (Arthur works on it) note in the state. Either human or AI could work on it.
+
+**Coding assistant:**
+
+- _tool:_ Running a command
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Editing the page's script (reader.js)
+- _change:_ Changing reader.js
+- _tool:_ Reading a document (README.md)
+- _tool:_ Editing a document (README.md)
+- _change:_ Changing README.md
+- _tool:_ Editing a document (README.md)
+**What changed:** The "(Arthur works on it)" note is gone. The state menu now reads "Open, to do". I made the same change in two other places that said Arthur: the checkbox when you add a comment now reads "Mark it to do", and the README now says "mark it for someone (or an AI) to work on".
+
+**Try it:** Open a comment's card in ☰ and check the state menu. Tap 💬 to add one and check the checkbox label.
+
+**Not checked:** I haven't opened the app. Moving a comment to Later, Done or Let go still clears its to-do mark. If you'd rather it kept the mark, tell me.
+
+Summary: The comment state menu and the add-comment checkbox no longer mention Arthur, since a person or an AI can work on a to-do.
+Title: Drop the Arthur mention from comment to-do labels
+
+- _change:_ Checking the change (the app's check)…

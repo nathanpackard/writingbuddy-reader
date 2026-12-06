@@ -606,7 +606,7 @@ function comment() {
   const s = sections[it.sec];
   const todo = Object.assign(document.createElement("input"), { type: "checkbox" });
   const label = document.createElement("label");
-  label.append(todo, " Mark it to do, for Arthur to work on");
+  label.append(todo, " Mark it to do");
   const body = document.createElement("div");
   body.append(Object.assign(document.createElement("p"), { textContent: `“${it.t}”` }), label);
   ask("Comment on this passage", body, async (text) => {
@@ -661,8 +661,8 @@ async function renderComments() {
   $("commentsBox").hidden = !loose.length;
 }
 
-// What a comment can be: where it sits in the file, and whether Arthur may work on it.
-const COMMENT_STATES = [["open", "Open", "Open"], ["todo", "Open, to do (Arthur works on it)", "Open"], ["later", "Later", "Later"], ["done", "Done", "Done"], ["letgo", "Let go", "Let go"]];
+// What a comment can be: where it sits in the file, and whether it is marked to do.
+const COMMENT_STATES = [["open", "Open", "Open"], ["todo", "Open, to do", "Open"], ["later", "Later", "Later"], ["done", "Done", "Done"], ["letgo", "Let go", "Let go"]];
 const stateOf = (c) => /^later$/i.test(c.group) ? "later" : c.stage === "todo" ? "todo" : "open";
 
 function changeState(c, state) {
