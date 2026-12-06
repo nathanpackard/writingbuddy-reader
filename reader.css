@@ -25,6 +25,8 @@ body:not(.has-book) .needs-book, body:not(.can-write) .needs-write { display: no
 .menu .btn { display: block; width: 100%; margin: 6px 0; padding: 10px; text-align: left; }
 .menu p { white-space: pre-wrap; }
 .menu { max-height: 70vh; overflow-y: auto; }
+.menu h4 { margin: 14px 0 2px; }
+.menu .hint { font-size: .75rem; color: var(--muted); }
 #search { width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .pane details { margin-top: 10px; }
 .pane summary { cursor: pointer; font-weight: 600; }

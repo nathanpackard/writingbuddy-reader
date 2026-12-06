@@ -21,7 +21,7 @@ in its own window, like an app.
 
 ## Listening with the screen off
 
-**⋮ → Download the Kokoro voices** and pick one: they keep reading with the screen off, with play,
+Download a voice from **⋮** and pick it: they keep reading with the screen off, with play,
 pause and skip on the lock screen. The device's own voices stop when the screen goes off, so while
 they read, the reader keeps the screen on instead. If Android still stops it, set the app's (or
 Chrome's) battery use to **Unrestricted**. A phone that makes speech slower than it plays it will
@@ -30,8 +30,7 @@ pause between sentences.
 ## What you can do
 
 - Read, with the cover, images and contents
-- Listen, in the device's own voices, or in the app's Kokoro voices after downloading them
-  (**⋮ → Download the Kokoro voices**, about 100 MB; see below)
+- Listen, in the device's own voices, or in downloaded neural voices (see below)
 - Search the text
 - View the book's ideas, TODOs, reader responses, philosophy and style notes
 - Edit a passage (✎), merge it with the next paragraph, or delete it
@@ -52,16 +51,25 @@ Bookmarks and your place are kept on that device only; they don't sync.
 Arthur, the book's agents, history and section management need the
 WritingBuddy app itself.
 
-## Kokoro voices
+## Downloaded voices
 
-Download them once on each device, preferably on Wi-Fi. The model (about 92 MB) and the voices are
-kept by the browser, and speech is made on the device: the book's text isn't sent anywhere. The
-voice engine is loaded from jsDelivr and the model from Hugging Face, so starting it may still need
-a connection. It runs in a worker that can't read your GitHub token. On older phones it may pause
-between sentences, or run out of memory. **⋮ → Test the Kokoro voice** shows how fast yours is, or
-what failed; **⋮ → Remove the Kokoro voices** frees the space.
-**⋮ → Compare with the graphics chip** times the same speech on the phone's GPU (a one-off 330 MB
-download, removable from the same menu). It is only a comparison: reading still uses the processor.
+**⋮** downloads neural voices to a device, once each, preferably on Wi-Fi. Speech is made on the
+device as you listen, so edited text is spoken straight away and the book's text isn't sent
+anywhere.
+
+- **Piper** (LibriTTS, US; Cori, UK): quick enough to read live. A voice is 65-80 MB, plus about
+  25 MB of engine shared between them.
+- **Kokoro**: more natural, but much slower; most phones pause between sentences. About 100 MB.
+  **Compare with the graphics chip** times it on the phone's GPU (a one-off 330 MB download).
+
+**⋮ → Test the downloaded voice** shows how fast yours is, or what failed. The engines come from
+jsDelivr and the voices from Hugging Face, so starting one may still need a connection. They run in
+a worker that can't read your GitHub token.
+
+Credits: [Piper voices](https://huggingface.co/rhasspy/piper-voices). LibriTTS-R
+([openslr.org/141](http://www.openslr.org/141/)) and Hi-Fi TTS by NVIDIA
+([openslr.org/109](https://www.openslr.org/109/)) recordings, CC BY 4.0. Pronunciation by
+[eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3).
 
 ## Keeping in step with the app
 

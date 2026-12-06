@@ -135,19 +135,19 @@ function waiting(what) {
   const began = Date.now();
   const show = () => {
     const s = Math.round((Date.now() - began) / 1000);
-    status(`${what}: ${kokoro.stage || "starting"} (${s} s)` + (s >= 60 ? ". This is very slow: try ⋮ → Test the Kokoro voice, or pick a device voice." : ""), false, true);
+    status(`${what}: ${neural.stage || "starting"} (${s} s)` + (s >= 60 ? ". This is very slow: try ⋮ → Test the downloaded voice, or pick another voice." : ""), false, true);
   };
   show();
   const timer = setInterval(show, 1000);
   return () => { clearInterval(timer); status(""); };
 }
 
-// Two kinds of voice: the device's own, and Kokoro once downloaded ("k:<id>", kokoro.js).
-const usingKokoro = () => $("voice").value.startsWith("k:");
+// Two kinds of voice: the device's own, and downloaded neural ones ("n:<id>", voices.js).
+const usingNeural = () => $("voice").value.startsWith("n:");
 const player = new Audio();
 const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
 
-// Reading with the screen off (Android): while Kokoro reads, a silent track loops underneath, so
+// Reading with the screen off (Android): while a downloaded voice reads, a silent track loops underneath, so
 // the phone sees one continuous piece of audio, even between sentences, and keeps the page going.
 // The device's own voices stop when the screen goes off, so for them the screen is kept on.
 const keepAlive = Object.assign(new Audio(), { loop: true });
@@ -168,18 +168,25 @@ async function stayAwake(on) {
   } catch (e) { console.warn("wake lock", e); }
 }
 function background() {
-  if (playing && usingKokoro()) {
+  if (playing && usingNeural()) {
     keepAlive.src ||= silentTrack();
     keepAlive.play().catch(() => {});
   } else keepAlive.pause();
-  stayAwake(playing && !usingKokoro());
+  stayAwake(playing && !usingNeural());
   if (navigator.mediaSession) navigator.mediaSession.playbackState = playing ? "playing" : "paused";
 }
 // The lock screen's and headphones' buttons.
 function mediaKeys() {
   const actions = { play: () => setPlaying(true), pause: () => setPlaying(false), previoustrack: () => go(idx - 1, "nearest"), nexttrack: () => go(idx + 1, "nearest") };
   for (const [name, fn] of Object.entries(actions)) try { navigator.mediaSession?.setActionHandler(name, fn); } catch {}
-  keepAlive.onpause = () => { if (playing && usingKokoro() && keepAlive.paused) setPlaying(false); };  // paused from outside
+  keepAlive.onpause = () => { if (playing && usingNeural() && keepAlive.paused) setPlaying(false); };  // paused from outside
+}
+
+// A breath between sentences, a longer one between paragraphs, longer still around headings.
+function pauseAfter(i) {
+  const here = items[i], next = items[i + 1];
+  if (!next || here.blk === next.blk) return 160;
+  return /^H\d$/.test(here.el.tagName) || /^H\d$/.test(next.el.tagName) ? 750 : 420;
 }
 
 function advance(my) {
@@ -190,12 +197,12 @@ function advance(my) {
   speak();
 }
 
-async function speakKokoro(my) {
+async function speakNeural(my) {
   const voice = $("voice").value.slice(2), parts = speakable(items[idx].t);
   const after = items.slice(idx + 1, idx + 13).flatMap((it) => speakable(it.t));  // made well ahead
   try {
     for (let n = 0; n < parts.length; n++) {
-      const clip = kokoro.prepare(voice, [...parts.slice(n), ...after]);
+      const clip = neural.prepare(voice, [...parts.slice(n), ...after]);
       const done = clip.ready ? null : waiting("Preparing the voice");
       let url;
       try {
@@ -213,11 +220,12 @@ async function speakKokoro(my) {
       });
       if (my !== token) return;
     }
+    await new Promise((resolve) => setTimeout(resolve, pauseAfter(idx) / +$("rate").value));
     advance(my);
   } catch (e) {
     if (my !== token) return;
     setPlaying(false);
-    status("Kokoro couldn't speak: " + e.message, true);
+    status("The voice couldn't speak: " + e.message, true);
   }
 }
 
@@ -225,7 +233,7 @@ function speak() {
   const my = ++token;
   synth?.cancel();
   player.pause();
-  if (usingKokoro()) return speakKokoro(my);
+  if (usingNeural()) return speakNeural(my);
   const u = speaking = new SpeechSynthesisUtterance(items[idx].t);  // held, or Chrome may drop its events
   u.rate = +$("rate").value;
   const v = voices.find((x) => x.name === $("voice").value);
@@ -239,10 +247,10 @@ const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>';
 
 function setPlaying(on) {
-  playing = on && (!!synth || usingKokoro()) && items.length > 0;
+  playing = on && (!!synth || usingNeural()) && items.length > 0;
   // Phones only let audio start from a tap, and a Kokoro clip may not be ready until later:
   // playing a moment of silence now keeps the player allowed.
-  if (playing && usingKokoro()) { player.src = SILENCE; player.play().catch(() => {}); }
+  if (playing && usingNeural()) { player.src = SILENCE; player.play().catch(() => {}); }
   $("play").innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
   $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
   if (playing) speak();
@@ -258,59 +266,62 @@ function loadVoices() {
     return g;
   };
   const sel = $("voice");
+  const down = neural.ids().map((id) => new Option(PIPER_VOICES[id]?.name || "Kokoro " + KOKORO_VOICES[id], "n:" + id));
   sel.replaceChildren(
-    ...(kokoro.downloaded ? [group("Kokoro, on this device", Object.entries(KOKORO_VOICES).map(([id, name]) => new Option(name, "k:" + id)))] : []),
+    ...(down.length ? [group("Downloaded, on this device", down)] : []),
     group("Device voices", [new Option("Device voice", ""), ...voices.map((v) => new Option(`${v.name} (${v.lang})`, v.name))]));
-  const want = pref.get("voice", "Google UK English Male");
+  const want = pref.get("voice", "Google UK English Male").replace(/^k:/, "n:");
   sel.value = [...sel.options].some((o) => o.value === want) ? want : "";
 }
 
-async function toggleKokoro() {
-  const had = kokoro.downloaded;
-  if (!confirm(had ? "Delete the Kokoro voices from this device?"
-    : "Download the Kokoro voices? About 100 MB, best on Wi-Fi. The voice engine comes from jsDelivr and Hugging Face; your book isn't sent anywhere. Speech is made on this device, which may be slow on older phones.")) return;
+// Download or remove "kokoro", or a Piper voice by its id.
+async function toggleVoice(which) {
+  const had = neural.has(which), piper = PIPER_VOICES[which];
+  const name = piper ? piper.name : "Kokoro", size = piper ? piper.size.replace(/(\d+)/, (n) => +n + 25) : "100 MB";
+  if (!confirm(had ? `Delete ${name} from this device?`
+    : `Download ${name}? Up to about ${size}, best on Wi-Fi. The voice engine comes from jsDelivr and Hugging Face; your book isn't sent anywhere. Speech is made on this device.`)) return;
   setPlaying(false);
   $("dialog").close();
   try {
-    if (had) await kokoro.remove();
+    if (had) await neural.remove(which);
     else {
-      await kokoro.download((text) => status("Downloading Kokoro: " + text, false, true));
-      pref.set("voice", "k:af_heart");
+      await neural.download(which, (text) => status(`${name}: ${text}`, false, true));
+      pref.set("voice", "n:" + (piper ? which : "af_heart"));
     }
-    status(had ? "Kokoro removed" : "Kokoro is ready: tap ▶");
+    status(had ? name + " removed" : name + " is ready: tap ▶");
   } catch (e) { status("The download didn't finish: " + e.message, true); }
   loadVoices();
 }
 
-// How fast this device makes Kokoro speech, and whether it can play it.
-async function testKokoro(button, out) {
+// How fast this device makes a downloaded voice's speech, and whether it can play it.
+async function testVoice(button, out) {
   button.disabled = true;
-  const voice = usingKokoro() ? $("voice").value.slice(2) : "af_heart";
+  const id = usingNeural() ? $("voice").value.slice(2) : neural.ids()[0];
   const audio = new Audio(SILENCE);
   audio.play().catch(() => {});  // allowed now, from the tap
-  const text = `This is a test of the reader's voice, number ${++testKokoro.n}.`;
+  const text = `This is a test of the reader's voice, number ${++testVoice.n}, to see how quickly this device can speak.`;
   const began = Date.now();
-  const timer = setInterval(() => { out.textContent = `Testing: ${kokoro.stage || "starting"} (${Math.round((Date.now() - began) / 1000)} s)`; }, 500);
+  const timer = setInterval(() => { out.textContent = `Testing: ${neural.stage || "starting"} (${Math.round((Date.now() - began) / 1000)} s)`; }, 500);
   const facts = () => `Processor cores: ${navigator.hardwareConcurrency || "?"}. Several used: ${crossOriginIsolated ? "yes" : "no (reload the page once)"}.`;
   try {
-    kokoro.wanted = [];
-    await kokoro.call("load");
+    neural.wanted = [];
+    await neural.call("load", { voice: voiceSpec(id) });
     const ready = Date.now();
-    const url = await kokoro.prepare(voice, [text]);
+    const url = await neural.prepare(id, [text]);
     const made = (Date.now() - ready) / 1000;
     audio.src = url;
     await new Promise((resolve, reject) => { audio.onloadedmetadata = resolve; audio.onerror = () => reject(new Error("the audio couldn't be opened")); });
     const long = audio.duration;
     await audio.play();
-    out.textContent = `It works. Engine ready in ${((ready - began) / 1000).toFixed(0)} s; ${long.toFixed(1)} s of speech made in ${made.toFixed(1)} s` +
+    out.textContent = `${PIPER_VOICES[id]?.name || "Kokoro"} works. Engine ready in ${((ready - began) / 1000).toFixed(0)} s; ${long.toFixed(1)} s of speech made in ${made.toFixed(1)} s` +
       `${made > long ? `, so expect pauses (${(made / long).toFixed(1)}× slower than it plays)` : ", fast enough to read without pauses"}. ${facts()}`;
   } catch (e) {
-    out.textContent = `It failed while ${kokoro.stage || "starting"}: ${e.message}. ${facts()}`;
+    out.textContent = `It failed while ${neural.stage || "starting"}: ${e.message}. ${facts()}`;
   }
   clearInterval(timer);
   button.disabled = false;
 }
-testKokoro.n = 0;
+testVoice.n = 0;
 
 // The same two sentences made the usual way and on the graphics chip (WebGPU), timed, to hear and
 // compare. Each way gets a fresh engine, so only one model is in memory at a time. The first
@@ -323,23 +334,24 @@ async function compareGpu(button, out) {
   if (!confirm("Compare with the graphics chip? The first time, this downloads a bigger model (about 330 MB): use Wi-Fi. It may take several minutes; keep this page open. If the page crashes, the phone ran out of memory.")) return;
   button.disabled = true;
   setPlaying(false);
-  const voice = usingKokoro() ? $("voice").value.slice(2) : "af_heart";
+  const chosen = $("voice").value.slice(2);
+  const voice = voiceSpec(usingNeural() && KOKORO_VOICES[chosen] ? chosen : "af_heart");
   const lines = [];
   const show = (extra) => (out.textContent = [...lines, extra].filter(Boolean).join("\n\n"));
   for (const [name, gpu] of [["The usual way (processor)", false], ["Graphics chip (WebGPU)", true]]) {
-    kokoro.stop("Restarting for the comparison");
-    kokoro.wanted = [];
-    kokoro.stage = "";
+    neural.stop("Restarting for the comparison");
+    neural.wanted = [];
+    neural.stage = "";
     const began = Date.now();
-    const timer = setInterval(() => show(`${name}: ${kokoro.stage || "starting"} (${Math.round((Date.now() - began) / 1000)} s)`), 500);
+    const timer = setInterval(() => show(`${name}: ${neural.stage || "starting"} (${Math.round((Date.now() - began) / 1000)} s)`), 500);
     try {
-      await kokoro.call("load", { gpu });
+      await neural.call("load", { gpu });
       const ready = (Date.now() - began) / 1000;
       // A graphics chip that can't run the model may just never answer.
       const say = (text) => {
         let timer;
         const gaveUp = new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("no answer after 3 minutes, so this phone can't use it this way")), 180000)));
-        return Promise.race([kokoro.call("say", { voice, gpu, text }), gaveUp]).finally(() => clearTimeout(timer));
+        return Promise.race([neural.call("say", { voice, gpu, text }), gaveUp]).finally(() => clearTimeout(timer));
       };
       await say("Warming up the voice.");
       const t = Date.now();
@@ -350,12 +362,12 @@ async function compareGpu(button, out) {
       lines.push(`${name}: ${audio.duration.toFixed(1)} s of speech made in ${made.toFixed(1)} s (${(made / audio.duration).toFixed(2)} s per second of speech; under 1 keeps up). Engine ready in ${ready.toFixed(0)} s.`);
       button.parentNode.insertBefore(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: "▶ Hear: " + name, onclick: () => new Audio(url).play() }), out);
     } catch (e) {
-      lines.push(`${name} failed while ${kokoro.stage || "starting"}: ${e.message}`);
+      lines.push(`${name} failed while ${neural.stage || "starting"}: ${e.message}`);
     }
     clearInterval(timer);
     show();
   }
-  kokoro.stop("Comparison finished");  // reading goes back to the usual way
+  neural.stop("Comparison finished");  // reading goes back to the usual way
   button.disabled = false;
 }
 
@@ -372,14 +384,20 @@ function menu() {
   const item = (label, act) => body.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: label, onclick: (e) => act(e.target) }));
   item("⟳ Get the latest version of the book", () => { $("dialog").close(); source.refresh().then(load).then(() => status("Up to date"), (e) => status(e.message, true)); });
   const out = document.createElement("p");
-  if (kokoro.downloaded) {
-    item("Test the Kokoro voice", (button) => testKokoro(button, out));
+  const heading = (text) => body.append(Object.assign(document.createElement("h4"), { textContent: text }));
+  heading("Piper voices: quick enough to read live");
+  for (const [id, v] of Object.entries(PIPER_VOICES)) item(neural.has(id) ? `Remove ${v.name}` : `⬇ Download ${v.name}, ${v.size}`, () => toggleVoice(id));
+  heading("Kokoro voices: more natural, slow on most phones");
+  item(neural.has("kokoro") ? "Remove the Kokoro voices" : "⬇ Download the Kokoro voices, 100 MB", () => toggleVoice("kokoro"));
+  if (neural.has("kokoro")) {
     item("Compare with the graphics chip (WebGPU)", (button) => compareGpu(button, out));
     item("Remove the comparison's model (330 MB)", () => removeGpuModel(out));
-    item("Remove the Kokoro voices", toggleKokoro);
-  } else item("⬇ Download the Kokoro voices (about 100 MB)", toggleKokoro);
+  }
+  heading("This device");
+  if (neural.ids().length) item("Test the downloaded voice", (button) => testVoice(button, out));
   item("Sign out (forget the token on this device)", () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); });
-  body.append(out);
+  body.append(out, Object.assign(document.createElement("p"), { className: "hint", textContent:
+    "Piper voices (rhasspy/piper-voices), pronunciation by eSpeak NG (GPL-3). Recordings: " + Object.values(PIPER_VOICES).map((v) => v.credit).join("; ") + "." }));
   ask("Menu", body, null);
 }
 
@@ -607,7 +625,7 @@ function start() {
   loadVoices();
   if (synth) synth.onvoiceschanged = loadVoices;
   mediaKeys();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) stayAwake(playing && !usingKokoro()); });  // the lock is lost when hidden
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) stayAwake(playing && !usingNeural()); });  // the lock is lost when hidden
   setPlaying(false);
   const tryOpen = (repo, secret) => open(repo, secret).catch((e) => showConnect(e.message));
   $("connect").onsubmit = (e) => { e.preventDefault(); tryOpen($("repo").value.trim(), $("token").value.trim()); };
@@ -625,7 +643,7 @@ function start() {
   $("progress").oninput = (e) => { idx = +e.target.value; highlight("center"); };
   $("progress").onchange = (e) => go(+e.target.value);
   $("rate").oninput = (e) => { chooseRate(e.target.value); player.playbackRate = +e.target.value; };
-  $("rate").onchange = () => { if (playing && !usingKokoro()) speak(); };
+  $("rate").onchange = () => { if (playing && !usingNeural()) speak(); };
   $("voice").onchange = () => { pref.set("voice", $("voice").value); if (playing) setPlaying(true); };
   $("tocToggle").onclick = () => $("tocSide").classList.toggle("open");
   $("book").onclick = (e) => {

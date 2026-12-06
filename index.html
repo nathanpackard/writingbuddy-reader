@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <!-- The token is kept on this device: the page runs only its own scripts and contacts only GitHub. The
-     optional Kokoro voices load outside code in a worker, which can't reach the token (tts-worker.js). -->
+     optional downloaded voices load outside code in a worker, which can't reach the token (tts-worker.js). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; manifest-src 'self'; media-src blob: data:; worker-src 'self'; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
 <title>Reader</title>
@@ -69,7 +69,7 @@
 <script src="markdown.js"></script>
 <script src="github.js"></script>
 <script src="notes.js"></script>
-<script src="kokoro.js"></script>
+<script src="voices.js"></script>
 <script src="reader.js"></script>
 </body>
 </html>
