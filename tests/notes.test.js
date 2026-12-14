@@ -8,7 +8,7 @@ const path = require("node:path");
 
 const box = { crypto: require("node:crypto").webcrypto };
 vm.createContext(box);
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "notes.js"), "utf8") + "\nthis.addComment = addComment; this.parseComments = parseComments; this.editComment = editComment; this.moveComment = moveComment;", box);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "notes.js"), "utf8") + "\nthis.addComment = addComment; this.parseComments = parseComments; this.editComment = editComment; this.moveComment = moveComment; this.addResponse = addResponse;", box);
 const { addComment, editComment, moveComment } = box;
 // (made in the sandbox, its lists aren't this file's kind of list: copy them over before comparing)
 const parseComments = (text) => JSON.parse(JSON.stringify(box.parseComments(text)));
@@ -93,4 +93,10 @@ assert.strictEqual(done.find((c) => c.id === "t-b6a42ad7").group, "Done");
 assert.strictEqual(done.find((c) => c.id === "t-b6a42ad7").stage, "");
 assert.strictEqual(editComment(file, "c-nope", { body: "x" }), null);
 assert.strictEqual(moveComment(file, "c-nope", "Done"), null);
+// The kind of comment is kept (a plain comment needs none), and a reader note goes its own way.
+assert.ok(addComment("# Comments\n", { text: "Why?", kind: "question" }).includes("- **Kind:** question"));
+assert.ok(!addComment("# Comments\n", { text: "Why?", kind: "comment" }).includes("Kind"));
+const noted = box.addResponse("# Reader Responses\n\n", { text: "Loved it", section: "Chapter 1", anchor: "chapter-1", name: "one.md", passage: "It was night." });
+assert.ok(noted.startsWith("# Reader Responses\n\n## ") && noted.includes("— note — Chapter 1") && noted.includes("{#chapter-1}") && noted.includes("Loved it"));
+
 console.log("notes tests passed");

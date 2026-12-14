@@ -631,10 +631,22 @@ function comment() {
   const it = items[idx];
   if (!it || !source.canWrite) return;
   const s = sections[it.sec];
-  ask("Comment on this passage", `“${it.t}”`, async (text) => {
+  const kind = document.createElement("select");
+  kind.setAttribute("aria-label", "What it is");
+  kind.append(new Option("Comment", "comment"), new Option("Question", "question"), new Option("Pushback", "pushback"),
+    new Option("Story", "story"), new Option("Reader note (not a comment)", "note"));
+  const body = document.createElement("div");
+  body.append(kind, Object.assign(document.createElement("p"), { textContent: `“${it.t}”` }));
+  ask("Comment on this passage", body, async (text) => {
     if (!text.trim()) throw new Error("The comment is empty.");
-    await source.commit(source.config.paths.comments, `Comment on § ${s?.title || it.file}`,
-      (old) => addComment(old, { text, section: s?.el.id, passage: it.t }), "# Comments\n");
+    const about = { text, passage: it.t }, where = s?.title || it.file;
+    if (kind.value === "note") {
+      await source.commit(source.config.paths.responses, `Reader note on § ${where}`,
+        (old) => addResponse(old, { ...about, section: where, anchor: s?.el.id, name: it.file.split("/").pop() }), "# Reader Responses\n\n");
+    } else {
+      await source.commit(source.config.paths.comments, `Comment on § ${where}`,
+        (old) => addComment(old, { ...about, section: s?.el.id, kind: kind.value }), "# Comments\n");
+    }
   });
   $("dialogText").placeholder = "Your comment";
   $("dialogText").focus();

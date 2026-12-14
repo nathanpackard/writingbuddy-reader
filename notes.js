@@ -9,15 +9,23 @@ const today = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-$
 const newId = () => "c-" + [...crypto.getRandomValues(new Uint8Array(4))].map((b) => two(b.toString(16))).join("");
 
 // Add a comment at the end of "## Open". todo: mark it for Arthur to work on.
-function addComment(file, { text, section, passage, todo = false, id = newId() }) {
+function addComment(file, { text, section, passage, kind, todo = false, id = newId() }) {
   const first = text.trim().split("\n")[0].trim();
   const block = [`### ${first.length > 90 ? first.slice(0, 89) + "…" : first}`, `<!-- id:${id} -->`,
     ...(todo ? ["- **Stage:** todo"] : []), `- **Added:** ${today()}`,
+    ...(kind && kind !== "comment" ? [`- **Kind:** ${kind}`] : []),
     ...(section ? [`- **Section:** ${section}`] : []), ...(passage ? [`- **Passage:** “${passage.replace(/\s+/g, " ")}”`] : []),
     "", text.trim(), ""];
   const lines = toLines(file);
   insertInto(lines, "Open", block.slice(0, -1));
   return fromLines(lines);
+}
+
+// A reader note: not a comment to work on, but what a reader felt, kept with the book's other responses.
+function addResponse(file, { text, section, anchor, name, passage }) {
+  const d = new Date();
+  return file + [`## ${today(d)} ${two(d.getHours())}:${two(d.getMinutes())} — note — ${section || "unknown section"}`, "",
+    ...(anchor ? [`- **Where:** \`${name}\` {#${anchor}}`] : []), `- **Passage:** “${passage}”`, "", text.trim(), "", ""].join("\n");
 }
 
 const toLines = (file) => file.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
