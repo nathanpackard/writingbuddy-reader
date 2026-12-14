@@ -9,7 +9,9 @@ const path = require("node:path");
 const box = { crypto: require("node:crypto").webcrypto };
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "notes.js"), "utf8") + "\nthis.addComment = addComment; this.parseComments = parseComments; this.editComment = editComment; this.moveComment = moveComment;", box);
-const { addComment, parseComments, editComment, moveComment } = box;
+const { addComment, editComment, moveComment } = box;
+// (made in the sandbox, its lists aren't this file's kind of list: copy them over before comparing)
+const parseComments = (text) => JSON.parse(JSON.stringify(box.parseComments(text)));
 
 const app = `# Comments
 
