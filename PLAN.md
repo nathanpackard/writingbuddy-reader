@@ -24,7 +24,7 @@ A review panel in WritingBuddy, including a choice between both versions when tw
 same passage. WritingBuddy is a separate app, so this is built there, not from this repository.
 
 ## Phase 3: Simple sign-in
-- **Status:** later
+- **Status:** built, waiting for the OAuth app and a place to run the relay (see `signin/README.md`)
 - **Done when:** a new person opens the link, signs in with GitHub and is reading, without making a token.
 
 "Sign in with GitHub" in place of pasting a token. It needs a small hosted sign-in service, to be

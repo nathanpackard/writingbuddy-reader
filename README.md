@@ -90,6 +90,11 @@ On a personal repository, a collaborator gets write access and needs a classic t
 covers all their private repositories. For read-only readers, keep the book in a GitHub
 organization and give them the Read role.
 
+## Sign in with GitHub
+
+Once the sign-in relay is running and named in `signin-config.js`, the first page shows **Sign in with GitHub**: one tap, no token to make,
+and nothing kept on the device. Until then, paste a token as above. How to set it up: `signin/README.md`.
+
 ## Your token
 
 It's kept in the browser's storage. Other GitHub Pages sites under the same `OWNER.github.io`

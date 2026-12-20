@@ -29,7 +29,9 @@
   <h2>Open a book</h2>
   <p>This page holds no book. It reads one from its GitHub repository with your token, so only people with access to the repository can see it.</p>
   <label>Repository <input id="repo" required placeholder="owner/name" autocapitalize="off" spellcheck="false"></label>
-  <label>GitHub token <input id="token" type="password" required autocomplete="off"></label>
+  <button type="button" id="signInBtn" class="btn accent" hidden>Sign in with GitHub</button>
+  <p id="signInHint" class="hint" hidden>One tap: GitHub asks you to allow the reader to read this book. Nothing is kept on this device; closing the page signs you out.</p>
+  <label id="tokenLabel">GitHub token <input id="token" type="password" autocomplete="off"></label>
   <p class="hint"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>: choose only the book's repository, with Contents set to <b>Read-only</b>, or <b>Read and write</b> to edit and add notes. It is stored on this device until you sign out.</p>
   <button class="btn accent">Open</button>
 </form>
@@ -68,6 +70,8 @@
   </div>
 </footer>
 <script src="markdown.js"></script>
+<script src="signin-config.js"></script>
+<script src="signin.js"></script>
 <script src="github.js"></script>
 <script src="notes.js"></script>
 <script src="bookmarks.js"></script>

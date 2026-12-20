@@ -414,7 +414,7 @@ function menu() {
   }
   heading("This device");
   if (neural.ids().length) item("Test the downloaded voice", (button) => testVoice(button, out));
-  item("Sign out (forget the token on this device)", () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); });
+  item(session ? "Sign out" : "Sign out (forget the token on this device)", () => { setPlaying(false); localStorage.removeItem("wb.signin"); location.reload(); });
   body.append(out, Object.assign(document.createElement("p"), { className: "hint", textContent:
     "Piper voices (rhasspy/piper-voices), pronunciation by eSpeak NG (GPL-3). Recordings: " + Object.values(PIPER_VOICES).map((v) => v.credit).filter(Boolean).join("; ") + "." }));
   ask("Menu", body, null);
@@ -751,7 +751,7 @@ function viewComments(title, list) {
   ask(title, body, null);
 }
 
-async function open(repo, secret) {
+async function open(repo, secret, signedIn = false) {
   $("connect").hidden = true;
   status("Opening " + repo + "…");
   source = new GitHubBook(repo, secret);
@@ -763,7 +763,7 @@ async function open(repo, secret) {
   document.body.classList.add("has-book");
   document.body.classList.toggle("can-write", source.canWrite);
   await load();
-  device.set({ repo, token: secret });
+  if (!signedIn) device.set({ repo, token: secret });   // (a pasted token is kept on the device; a sign-in is not)
   status("");
 }
 
@@ -774,6 +774,10 @@ function showConnect(error) {
   $("connect").hidden = false;
   $("repo").value = new URLSearchParams(location.search).get("repo") || saved.repo || "";
   $("token").value = "";
+  const signIn = !!(SIGNIN.clientId && SIGNIN.relay);
+  $("signInBtn").hidden = $("signInHint").hidden = !signIn;
+  $("token").required = !signIn;
+  $("tokenLabel").firstChild.textContent = signIn ? "Or paste a GitHub token " : "GitHub token ";
   status(error || "", !!error);
 }
 
@@ -785,7 +789,12 @@ function start() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) stayAwake(playing && !usingNeural()); });  // the lock is lost when hidden
   setPlaying(false);
   const tryOpen = (repo, secret) => open(repo, secret).catch((e) => showConnect(e.message));
-  $("connect").onsubmit = (e) => { e.preventDefault(); tryOpen($("repo").value.trim(), $("token").value.trim()); };
+  $("connect").onsubmit = (e) => { e.preventDefault(); const t = $("token").value.trim(); if (t) tryOpen($("repo").value.trim(), t); else $("signInBtn").click(); };
+  $("signInBtn").onclick = async () => {
+    const repo = $("repo").value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return status("Type the book's repository as owner/name first.", true);
+    location.assign(await beginSignIn(SIGNIN, repo, location.href, sessionStorage));
+  };
   $("menuBtn").onclick = menu;
   $("bookmarkBtn").onclick = showBookmarks;
   $("editBtn").onclick = editPassage;
@@ -831,6 +840,23 @@ if (navigator.serviceWorker) {
   if (first) navigator.serviceWorker.addEventListener("controllerchange", () => { if (!source) location.reload(); });
 }
 start();
+// The sign-in lives in this page's memory; it is renewed before it runs out, and gone when the page is closed.
+let session = null;
+function keepSignedIn() {
+  if (!session?.expires || !session.refresh) return;
+  setTimeout(async () => {
+    try { session = await renewSignIn(SIGNIN, session); source.token = session.token; keepSignedIn(); }
+    catch (e) { status(e.message, true); }
+  }, Math.max(session.expires - Date.now() - 120000, 1000));
+}
 const asked = new URLSearchParams(location.search).get("repo"), saved = device.get();
-if (saved.token && (!asked || asked === saved.repo)) open(saved.repo, saved.token).catch((e) => showConnect(e.message));
-else showConnect();
+finishSignIn(SIGNIN, location.href, sessionStorage).catch((e) => { history.replaceState(null, "", location.pathname); showConnect(e.message); return "failed"; }).then((back) => {
+  if (back === "failed") return;
+  if (back) {   // GitHub has sent the person back: the address loses the code, and the book opens with the new token
+    history.replaceState(null, "", location.pathname + "?repo=" + encodeURIComponent(back.repo).replace("%2F", "/"));
+    session = back;
+    return open(back.repo, back.token, true).then(keepSignedIn).catch((e) => showConnect(e.message));
+  }
+  if (saved.token && (!asked || asked === saved.repo)) open(saved.repo, saved.token).catch((e) => showConnect(e.message));
+  else showConnect();
+});
