@@ -2,20 +2,29 @@
   "schema": 2,
   "id": "writingbuddy-reader",
   "name": "writingbuddy reader",
-  "description": "writingbuddy reader: added to Bugalug from an existing folder. How to start and check it is still to be set up: ask the coding assistant to work it out.",
+  "description": "Read a book kept on GitHub, with bookmarks and read-aloud in the device's own voices. A static app: no server, GitHub is its only backend.",
   "hosting": "platform",
   "runtime": {
+    "kind": "static",
     "port": 8800,
-    "start": [
-      "python3",
-      "-m",
-      "http.server",
-      "{port}"
-    ],
     "health": "/"
   },
+  "reach": {
+    "network": [
+      "api.github.com",
+      "cdn.jsdelivr.net",
+      "huggingface.co",
+      "*.huggingface.co",
+      "*.hf.co"
+    ],
+    "programs": [],
+    "folders": [],
+    "ai": []
+  },
   "check": [
-    "true"
+    "node",
+    "--check",
+    "reader.js"
   ],
   "toolkits": {},
   "capabilities": {
